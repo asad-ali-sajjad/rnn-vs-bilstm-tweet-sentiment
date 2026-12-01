@@ -4,3 +4,4 @@ __pycache__/
 .env
 site_assets.zip
 errors.csv
+docs/

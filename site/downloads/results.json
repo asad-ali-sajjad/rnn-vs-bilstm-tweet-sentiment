@@ -1,0 +1,54 @@
+{
+  "data": {
+    "total": 14221,
+    "train": 9954,
+    "val": 2133,
+    "test": 2134
+  },
+  "experiments_val_macro_f1": {
+    "rnn": {
+      "baseline": 0.7048,
+      "units_32": 0.7104,
+      "dropout_0.3": 0.7053,
+      "lr_0.0003": 0.722
+    },
+    "lstm": {
+      "baseline": 0.7433,
+      "units_32": 0.7431,
+      "dropout_0.3": 0.7468,
+      "lr_0.0003": 0.7243
+    },
+    "bilstm": {
+      "baseline": 0.7462,
+      "units_32": 0.739,
+      "dropout_0.3": 0.7459,
+      "lr_0.0003": 0.7367
+    }
+  },
+  "chosen": {
+    "SimpleRNN": "lr_0.0003",
+    "LSTM": "dropout_0.3",
+    "BiLSTM": "baseline"
+  },
+  "majority_baseline": {
+    "accuracy": 0.6373,
+    "macro_f1": 0.2595
+  },
+  "models": {
+    "SimpleRNN": {
+      "accuracy": 0.7769,
+      "macro_f1": 0.7161,
+      "parameters": 327875
+    },
+    "LSTM": {
+      "accuracy": 0.7985,
+      "macro_f1": 0.7432,
+      "parameters": 344147
+    },
+    "BiLSTM": {
+      "accuracy": 0.8107,
+      "macro_f1": 0.7475,
+      "parameters": 365987
+    }
+  }
+}

@@ -1,14 +1,1 @@
-[
-  {
-    "text": "My flight is delayed again for 3 hours with zero updates 😡",
-    "probs": [0.870615, 0.112801, 0.016584]
-  },
-  {
-    "text": "Amazing crew and super smooth landing today, thank you! 😀",
-    "probs": [0.014949, 0.114576, 0.870475]
-  },
-  {
-    "text": "Boarding starts at gate 12 in twenty minutes.",
-    "probs": [0.32049, 0.391452, 0.288058]
-  }
-]
+[{"text": "I LOVE this flight!!! \ud83d\ude0d", "probs": [0.007576419040560722, 0.02471940778195858, 0.9677042365074158]}, {"text": "not good at all", "probs": [0.33821162581443787, 0.1759493201971054, 0.4858390688896179]}, {"text": "the plane is delayed again", "probs": [0.8538592457771301, 0.0799512267112732, 0.06618959456682205]}, {"text": "great service thank you", "probs": [0.008661708794534206, 0.014334763400256634, 0.9770035147666931]}, {"text": "boarding starts at gate 12", "probs": [0.44984883069992065, 0.3340316116809845, 0.21611963212490082]}, {"text": "@airline sooooo tired &amp; my bag isn't here?? http://example.com", "probs": [0.4283970296382904, 0.5559142231941223, 0.015688717365264893]}, {"text": "zzqv", "probs": [0.24658040702342987, 0.41400521993637085, 0.33941441774368286]}]
