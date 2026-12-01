@@ -1,0 +1,6 @@
+data/
+__pycache__/
+.ipynb_checkpoints/
+.env
+site_assets.zip
+errors.csv
