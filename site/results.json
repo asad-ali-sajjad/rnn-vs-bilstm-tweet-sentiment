@@ -1,0 +1,27 @@
+{
+  "data": {
+    "total": 14427,
+    "train": 10098,
+    "val": 2164,
+    "test": 2165
+  },
+  "experiments_val_macro_f1": {
+    "rnn": { "baseline": 0.0, "units_32": 0.0, "dropout_0.3": 0.0, "lr_0.0003": 0.0 },
+    "lstm": { "baseline": 0.0, "units_32": 0.0, "dropout_0.3": 0.0, "lr_0.0003": 0.0 },
+    "bilstm": { "baseline": 0.0, "units_32": 0.0, "dropout_0.3": 0.0, "lr_0.0003": 0.0 }
+  },
+  "chosen": {
+    "SimpleRNN": "pending",
+    "LSTM": "pending",
+    "BiLSTM": "pending"
+  },
+  "majority_baseline": {
+    "accuracy": 0.6268,
+    "macro_f1": 0.2569
+  },
+  "models": {
+    "SimpleRNN": { "accuracy": 0.0, "macro_f1": 0.0, "parameters": 0 },
+    "LSTM": { "accuracy": 0.0, "macro_f1": 0.0, "parameters": 0 },
+    "BiLSTM": { "accuracy": 0.0, "macro_f1": 0.0, "parameters": 0 }
+  }
+}

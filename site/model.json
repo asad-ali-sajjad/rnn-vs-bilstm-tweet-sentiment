@@ -1,0 +1,35 @@
+{
+  "is_sample": true,
+  "labels": ["negative", "neutral", "positive"],
+  "maxlen": 40,
+  "vocab": [
+    "<pad>", "<unk>", "flight", "delayed", "hours", "zero", "updates", "emoneg",
+    "amazing", "crew", "super", "smooth", "landing", "today", "thank", "you",
+    "emopos", "boarding", "starts", "at", "gate", "12", "in", "twenty",
+    "minutes", "not", "good", "all", "lost", "bag", "tired", "still", "waiting", "!"
+  ],
+  "emoji": {
+    "😀": "emopos", "😂": "emolaugh", "😍": "emopos", "😊": "emopos", "👍": "emopos",
+    "🔥": "emofire", "😭": "emocry", "😢": "emoneg", "😡": "emoneg", "👎": "emoneg", "💔": "emoneg"
+  },
+  "emb": [
+    [0.0], [0.0], [0.0], [-0.8], [-0.4], [-0.5], [-0.3], [-1.0],
+    [0.9], [0.4], [0.6], [0.6], [0.3], [0.1], [0.8], [0.2],
+    [1.0], [0.0], [0.0], [0.0], [0.0], [0.0], [0.0], [0.0],
+    [0.0], [-0.9], [0.6], [0.0], [-0.7], [-0.5], [-0.6], [-0.3], [-0.5], [0.2]
+  ],
+  "fwd": {
+    "W": [[0.8, 0.0, 0.8, 0.8]],
+    "U": [[0.2, 0.0, 0.2, 0.2]],
+    "b": [0.0, 0.0, 0.0, 0.0]
+  },
+  "bwd": {
+    "W": [[0.8, 0.0, 0.8, 0.8]],
+    "U": [[0.2, 0.0, 0.2, 0.2]],
+    "b": [0.0, 0.0, 0.0, 0.0]
+  },
+  "dense": {
+    "W": [[-2.5, 0.0, 2.5], [-2.5, 0.0, 2.5]],
+    "b": [0.05, 0.25, -0.05]
+  }
+}
