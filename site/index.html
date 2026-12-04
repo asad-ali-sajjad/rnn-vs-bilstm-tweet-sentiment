@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>RNN vs BiLSTM — Airline Tweet Sentiment Studio</title>
-<meta name="description" content="Comparing SimpleRNN, LSTM, and Bidirectional LSTM for 3-class sentiment analysis of US airline tweets with live zero-backend browser inference.">
+<meta name="description" content="Comparing SimpleRNN, LSTM, and Bidirectional LSTM with GloVe Twitter 200d & Dual Pooling for 3-class US airline tweet sentiment analysis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -289,7 +289,7 @@ h1 {
   color: var(--muted);
   font-size: clamp(0.96rem, 2.2vw, 1.08rem);
   line-height: 1.7;
-  max-width: 680px;
+  max-width: 700px;
   margin: 0 auto;
 }
 
@@ -322,6 +322,35 @@ h1 {
   gap: 20px;
 }
 @media (max-width: 900px) { .studio-grid { grid-template-columns: 1fr; } }
+
+/* Segmented Control */
+.seg-control {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--surface);
+  padding: 4px;
+  border-radius: 13px;
+  gap: 4px;
+  width: 100%;
+}
+@media (min-width: 640px) { .seg-control { width: auto; } }
+.seg-btn {
+  flex: 1 1 auto;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 13px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.81rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.seg-btn:hover { color: var(--text); }
+.seg-btn.active { background: var(--card); color: var(--primary); box-shadow: var(--shadow-xs); }
+.seg-btn:active { transform: scale(0.97); }
 
 /* Interactive Preset Chips */
 .section-kicker {
@@ -370,7 +399,7 @@ h1 {
 }
 textarea {
   width: 100%;
-  min-height: 126px;
+  min-height: 118px;
   padding: 14px 16px 46px;
   border: 0;
   background: transparent;
@@ -597,34 +626,6 @@ textarea {
 .tok.unk { background: var(--neg-soft); color: var(--neg); }
 
 /* Architecture Explorer */
-.seg-control {
-  display: flex;
-  flex-wrap: wrap;
-  background: var(--surface);
-  padding: 4px;
-  border-radius: 13px;
-  gap: 4px;
-  width: 100%;
-}
-@media (min-width: 640px) { .seg-control { width: auto; } }
-.seg-btn {
-  flex: 1 1 auto;
-  min-height: 38px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 7px 14px;
-  border-radius: 10px;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.seg-btn:hover { color: var(--text); }
-.seg-btn.active { background: var(--card); color: var(--primary); box-shadow: var(--shadow-xs); }
-.seg-btn:active { transform: scale(0.97); }
-
 .flow-grid {
   display: flex;
   flex-wrap: wrap;
@@ -637,11 +638,11 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 10px 14px;
-  flex: 1 1 125px;
+  flex: 1 1 120px;
 }
 .flow-node.highlight { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 .flow-kicker { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--subtle); }
-.flow-val { font-size: 0.85rem; font-weight: 800; margin-top: 2px; }
+.flow-val { font-size: 0.84rem; font-weight: 800; margin-top: 2px; }
 .flow-sep { color: var(--subtle); font-weight: 800; }
 @media (max-width: 600px) { .flow-sep { display: none; } }
 
@@ -726,7 +727,7 @@ tr.win-row { background: var(--primary-soft); }
 /* Charts Grid */
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 14px;
 }
 .chart-box {
@@ -756,7 +757,7 @@ tr.win-row { background: var(--primary-soft); }
 /* Downloads Grid */
 .dl-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
 }
 .dl-card {
@@ -931,11 +932,11 @@ tr.win-row { background: var(--primary-soft); }
 
   <header class="hero">
     <div class="hero-badges">
-      <span class="pill-badge mono">DEEP LEARNING • SEQUENCE NLP</span>
+      <span class="pill-badge mono">GLOVE TWITTER 200D • DUAL POOLING</span>
       <span class="pill-badge mono" id="modeBadge"><span class="pulse-dot"></span><span id="modeText">INITIALIZING...</span></span>
     </div>
     <h1>SimpleRNN vs <span class="grad">Bidirectional LSTM</span></h1>
-    <p>3-class sentiment classification on the <strong>Twitter US Airline Sentiment</strong> dataset—executing trained forward and backward recurrent tensor operations directly inside your browser.</p>
+    <p>3-class sentiment classification on the <strong>Twitter US Airline Sentiment</strong> dataset—comparing SimpleRNN, LSTM, and BiLSTM with pretrained GloVe 200d embeddings and Dual Pooling directly inside your browser.</p>
   </header>
 
   <!-- 1. Interactive Studio -->
@@ -945,16 +946,21 @@ tr.win-row { background: var(--primary-soft); }
         <div class="card-head">
           <div>
             <h2 class="card-title">Interactive Sentiment Studio</h2>
-            <p class="card-sub">Type an English airline tweet or tap a test scenario below.</p>
+            <p class="card-sub">Select a recurrent model, type a tweet, or tap a scenario.</p>
+          </div>
+          <div class="seg-control" id="studioModelSwitch" role="tablist" aria-label="Select inference architecture">
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-model="BiLSTM">BiLSTM ★</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-model="LSTM">LSTM</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-model="SimpleRNN">SimpleRNN</button>
           </div>
         </div>
 
         <div class="section-kicker">Test Scenarios</div>
         <div class="chips" id="chipGroup">
-          <button type="button" class="chip" aria-pressed="false" data-tweet="My flight is delayed again for 3 hours with zero updates 😡"><span class="dot neg"></span>Delayed flight</button>
-          <button type="button" class="chip" aria-pressed="false" data-tweet="Amazing crew and super smooth landing today, thank you! 😀"><span class="dot pos"></span>Great service</button>
-          <button type="button" class="chip" aria-pressed="false" data-tweet="Boarding starts at gate 12 in twenty minutes."><span class="dot neu"></span>Gate update</button>
-          <button type="button" class="chip" aria-pressed="false" data-tweet="Not good at all, lost my bag on the connecting flight"><span class="dot neg"></span>Negation test</button>
+          <button type="button" class="chip" aria-pressed="false" data-tweet="@United flight delayed 4 hours and nobody at the gate has any updates! #WorstFlightEver"><span class="dot neg"></span>Delayed flight</button>
+          <button type="button" class="chip" aria-pressed="false" data-tweet="@JetBlue thank you for the smooth boarding and super friendly crew today! 😊✈️"><span class="dot pos"></span>Great service</button>
+          <button type="button" class="chip" aria-pressed="false" data-tweet="@AmericanAir what is the baggage allowance for international flights?"><span class="dot neu"></span>Gate &amp; policy</button>
+          <button type="button" class="chip" aria-pressed="false" data-tweet="It was fine but not good"><span class="dot neg"></span>Contrast &amp; negation</button>
           <button type="button" class="chip" aria-pressed="false" data-tweet="@airline sooooo tired &amp; still waiting?? http://example.com"><span class="dot neg"></span>Noise &amp; URL</button>
         </div>
 
@@ -976,14 +982,14 @@ tr.win-row { background: var(--primary-soft); }
           <span class="kbd mono">Ctrl + Enter</span>
         </button>
 
-        <div class="parity-box mono" id="parityStatus">⏳ Verifying browser tensor math against Python reference...</div>
+        <div class="parity-box mono" id="parityStatus">⏳ Verifying browser tensor math against Python Keras reference...</div>
       </div>
 
       <div class="card">
         <div class="card-head">
           <div>
             <h2 class="card-title">Inference Telemetry</h2>
-            <p class="card-sub">3-way Softmax probabilities &amp; vocabulary mapping.</p>
+            <p class="card-sub" id="telemetrySub">3-way Softmax probabilities &amp; vocabulary mapping.</p>
           </div>
           <div class="telemetry-actions" id="telemetryActions" hidden>
             <span class="latency-pill mono" id="latencyBadge">0.0 ms</span>
@@ -994,13 +1000,13 @@ tr.win-row { background: var(--primary-soft); }
         <div id="emptyState" class="empty-panel">
           <div class="empty-badge">⚡</div>
           <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Ready for Sequence Input</div>
-          <div style="font-size:0.86rem;max-width:290px;">Select a test scenario or enter any tweet to inspect cleaned token IDs and class probabilities.</div>
+          <div style="font-size:0.86rem;max-width:290px;">Select a test scenario or enter any tweet to inspect cleaned token IDs and class probabilities across all 3 models.</div>
         </div>
 
         <div id="resultPane" hidden>
           <div class="verdict-card" id="verdictBox">
             <div>
-              <div class="verdict-tag">Predicted Sentiment</div>
+              <div class="verdict-tag" id="verdictArchTag">BiLSTM Prediction</div>
               <div class="verdict-title" id="verdictLabel">—</div>
             </div>
             <div class="ring-wrap">
@@ -1031,10 +1037,10 @@ tr.win-row { background: var(--primary-soft); }
     <div class="card-head">
       <div>
         <h2 class="card-title">Model Architecture Explorer</h2>
-        <p class="card-sub">Inspect the winning validation configuration for each recurrent network.</p>
+        <p class="card-sub">Inspect the GloVe Twitter 200d + Dual Pooling pipeline for each recurrent network.</p>
       </div>
-      <div class="seg-control" role="tablist">
-        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-arch="bilstm">BiLSTM (Deployed)</button>
+      <div class="seg-control" id="archExplorerSwitch" role="tablist">
+        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-arch="bilstm">BiLSTM (Winner)</button>
         <button type="button" class="seg-btn" role="tab" aria-selected="false" data-arch="lstm">Unidirectional LSTM</button>
         <button type="button" class="seg-btn" role="tab" aria-selected="false" data-arch="rnn">SimpleRNN</button>
       </div>
@@ -1048,42 +1054,41 @@ tr.win-row { background: var(--primary-soft); }
   <section id="benchmarks" class="section card">
     <div class="card-head">
       <div>
-        <h2 class="card-title">Evaluation &amp; Tuning Benchmarks</h2>
-        <p class="card-sub">Stratified 70/15/15 split with class weighting • Synced from <code class="mono">results.json</code></p>
+        <h2 class="card-title">Held-Out Test Set Benchmarks</h2>
+        <p class="card-sub">Stratified 70/15/15 split with smoothed class weights &amp; Macro-F1 checkpointing • Synced from <code class="mono">results.json</code></p>
       </div>
     </div>
 
     <div class="kpi-row" id="kpiGrid"></div>
 
-    <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:10px;">Held-Out Test Set Comparison</h3>
+    <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:10px;">Overall Model Comparison (Test Set)</h3>
     <div class="table-card">
       <table class="responsive-table">
         <thead>
           <tr>
             <th>Model</th>
-            <th>Best Config</th>
-            <th>Test Accuracy</th>
             <th>Macro F1 (Primary)</th>
-            <th>Trainable Params</th>
+            <th>Weighted F1</th>
+            <th>Test Accuracy</th>
+            <th>Neg / Neu / Pos F1</th>
           </tr>
         </thead>
         <tbody id="resultsBody"></tbody>
       </table>
     </div>
 
-    <h3 style="font-size:0.95rem;font-weight:800;margin:20px 0 10px;">Validation Grid Search (Macro F1)</h3>
+    <h3 style="font-size:0.95rem;font-weight:800;margin:20px 0 10px;">Per-Class Precision, Recall &amp; F1 Breakdown</h3>
     <div class="table-card" style="margin-bottom:0;">
       <table class="responsive-table">
         <thead>
           <tr>
             <th>Architecture</th>
-            <th>Baseline (48u, 0.5d, 1e-3)</th>
-            <th>Units = 32</th>
-            <th>Dropout = 0.3</th>
-            <th>LR = 0.0003</th>
+            <th>Negative (P / R / F1)</th>
+            <th>Neutral (P / R / F1)</th>
+            <th>Positive (P / R / F1)</th>
           </tr>
         </thead>
-        <tbody id="tuningBody"></tbody>
+        <tbody id="perClassBody"></tbody>
       </table>
     </div>
   </section>
@@ -1093,7 +1098,7 @@ tr.win-row { background: var(--primary-soft); }
     <div class="card-head">
       <div>
         <h2 class="card-title">Confusion Matrices &amp; Learning Curves</h2>
-        <p class="card-sub">Tap any chart to inspect full screen.</p>
+        <p class="card-sub">All 9 diagnostic plots across BiLSTM, LSTM, and SimpleRNN — tap any chart to inspect full screen.</p>
       </div>
     </div>
     <div class="charts-grid" id="chartsGrid"></div>
@@ -1104,29 +1109,29 @@ tr.win-row { background: var(--primary-soft); }
     <div class="card-head">
       <div>
         <h2 class="card-title">Reproducibility &amp; Downloads</h2>
-        <p class="card-sub">Trained Keras checkpoints, evaluation JSON telemetry, and project documentation.</p>
+        <p class="card-sub">Trained Keras 3 checkpoints, Float32 browser weights, and evaluation JSON telemetry.</p>
       </div>
     </div>
     <div class="dl-grid">
-      <a class="dl-card" href="results.json" target="_blank" rel="noopener">
-        <div class="dl-icon mono">{}</div>
-        <div><div class="dl-title">results.json</div><div class="dl-sub">Metrics &amp; validation logs</div></div>
-      </a>
       <a class="dl-card" href="downloads/bilstm.keras" download>
         <div class="dl-icon">🧠</div>
-        <div><div class="dl-title">bilstm.keras</div><div class="dl-sub">Trained BiLSTM checkpoint</div></div>
+        <div><div class="dl-title">bilstm.keras</div><div class="dl-sub">Winning BiLSTM model</div></div>
+      </a>
+      <a class="dl-card" href="downloads/lstm.keras" download>
+        <div class="dl-icon">⚙️</div>
+        <div><div class="dl-title">lstm.keras</div><div class="dl-sub">Unidirectional LSTM model</div></div>
       </a>
       <a class="dl-card" href="downloads/rnn.keras" download>
         <div class="dl-icon">⚡</div>
         <div><div class="dl-title">rnn.keras</div><div class="dl-sub">SimpleRNN baseline model</div></div>
       </a>
-      <a class="dl-card" href="downloads/report.txt" download>
-        <div class="dl-icon">📑</div>
-        <div><div class="dl-title">report.txt</div><div class="dl-sub">Technical analysis report</div></div>
+      <a class="dl-card" href="results.json" target="_blank" rel="noopener">
+        <div class="dl-icon mono">{}</div>
+        <div><div class="dl-title">results.json</div><div class="dl-sub">Test &amp; per-class metrics</div></div>
       </a>
-      <a class="dl-card" href="downloads/README.md" download>
-        <div class="dl-icon">📄</div>
-        <div><div class="dl-title">README.md</div><div class="dl-sub">Local setup &amp; guide</div></div>
+      <a class="dl-card" href="model.json" target="_blank" rel="noopener">
+        <div class="dl-icon mono">f32</div>
+        <div><div class="dl-title">model.json</div><div class="dl-sub">Float32 weights &amp; vocab</div></div>
       </a>
       <a class="dl-card" href="https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment" target="_blank" rel="noopener">
         <div class="dl-icon">🗂️</div>
@@ -1146,7 +1151,7 @@ tr.win-row { background: var(--primary-soft); }
         <span>TweetSentiment<span style="color:var(--primary);">.ai</span></span>
       </div>
       <p class="footer-desc">
-        Comparative Deep Learning study evaluating SimpleRNN, LSTM, and Bidirectional LSTM architectures on the Twitter US Airline Sentiment dataset, featuring zero-backend browser inference.
+        Comparative Deep Learning study evaluating SimpleRNN, LSTM, and Bidirectional LSTM architectures with GloVe Twitter 200d embeddings and Dual Pooling on the Twitter US Airline Sentiment dataset.
       </p>
     </div>
 
@@ -1196,30 +1201,55 @@ tr.win-row { background: var(--primary-soft); }
 const $ = id => document.getElementById(id);
 
 const FALLBACK_RESULTS = {
-  data: { total: 14221, train: 9954, val: 2133, test: 2134 },
-  majority_baseline: { accuracy: 0.6373, macro_f1: 0.2595 },
-  chosen: { SimpleRNN: "lr_0.0003", LSTM: "dropout_0.3", BiLSTM: "baseline" },
+  test_samples: 2196,
+  classes: ["negative", "neutral", "positive"],
+  winner: "BiLSTM",
   models: {
-    SimpleRNN: { accuracy: 0.7769, macro_f1: 0.7161, parameters: 327875 },
-    LSTM: { accuracy: 0.7985, macro_f1: 0.7432, parameters: 344147 },
-    BiLSTM: { accuracy: 0.8107, macro_f1: 0.7475, parameters: 365987 }
-  },
-  experiments_val_macro_f1: {
-    rnn: { baseline: 0.7176, units_32: 0.6968, "dropout_0.3": 0.7037, "lr_0.0003": 0.7204 },
-    lstm: { baseline: 0.7244, units_32: 0.7336, "dropout_0.3": 0.7433, "lr_0.0003": 0.7115 },
-    bilstm: { baseline: 0.7429, units_32: 0.7308, "dropout_0.3": 0.7364, "lr_0.0003": 0.7224 }
+    BiLSTM: {
+      test_macro_f1: 0.7560,
+      test_weighted_f1: 0.8030,
+      test_accuracy: 0.7978,
+      per_class: {
+        negative: { precision: 0.90, recall: 0.84, f1: 0.8689 },
+        neutral:  { precision: 0.61, recall: 0.68, f1: 0.6445 },
+        positive: { precision: 0.72, recall: 0.79, f1: 0.7545 }
+      }
+    },
+    LSTM: {
+      test_macro_f1: 0.7504,
+      test_weighted_f1: 0.7952,
+      test_accuracy: 0.7878,
+      per_class: {
+        negative: { precision: 0.90, recall: 0.82, f1: 0.8589 },
+        neutral:  { precision: 0.60, recall: 0.68, f1: 0.6361 },
+        positive: { precision: 0.71, recall: 0.81, f1: 0.7562 }
+      }
+    },
+    SimpleRNN: {
+      test_macro_f1: 0.7277,
+      test_weighted_f1: 0.7832,
+      test_accuracy: 0.7814,
+      per_class: {
+        negative: { precision: 0.88, recall: 0.84, f1: 0.8598 },
+        neutral:  { precision: 0.59, recall: 0.63, f1: 0.6077 },
+        positive: { precision: 0.70, recall: 0.73, f1: 0.7157 }
+      }
+    }
   }
 };
 
 const SAMPLE_TWEETS = [
-  "My flight is delayed again for 3 hours with zero updates 😡",
-  "Amazing crew and super smooth landing today, thank you! 😀",
-  "Boarding starts at gate 12 in twenty minutes.",
-  "Not good at all, lost my bag on the connecting flight",
+  "@United flight delayed 4 hours and nobody at the gate has any updates! #WorstFlightEver",
+  "@JetBlue thank you for the smooth boarding and super friendly crew today! 😊✈️",
+  "@AmericanAir what is the baggage allowance for international flights?",
+  "It was fine but not good",
   "@airline sooooo tired & still waiting?? http://example.com",
   "Thank you for rebooking us on the next flight out so quickly!",
   "Still sitting on the tarmac with no air conditioning, worst experience ever."
 ];
+
+let activeStudioModel = "BiLSTM";
+let engine = null;
 
 // Theme Switcher
 const themeBtn = $("themeBtn");
@@ -1259,40 +1289,56 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 toTop.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
-// Interactive Architecture Explorer (synced with winning validation configs)
+// Studio Model Switcher
+document.querySelectorAll("#studioModelSwitch .seg-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#studioModelSwitch .seg-btn").forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+    activeStudioModel = btn.dataset.model;
+    if (engine && $("tweetInput").value.trim() && !$("analyzeBtn").disabled) {
+      $("analyzeBtn").click();
+    }
+  };
+});
+
+// Interactive Architecture Explorer
 const ARCHS = {
   bilstm: {
     steps: [
-      ["Input", "Tokens (40)"],
-      ["Embedding", "5036→64d + Mask"],
-      ["Dropout", "p = 0.5"],
-      ["Bidirectional LSTM", "Fwd + Bwd (2×48u)", true],
-      ["Dropout", "p = 0.5"],
-      ["Dense", "Softmax (3)"]
+      ["Input", "Tokens (55)"],
+      ["Embedding", "GloVe 200d (Stage 2 Tuned)"],
+      ["SpatialDropout", "p = 0.3"],
+      ["Bidirectional LSTM", "Fwd + Bwd (2×96u)", true],
+      ["Dual Pooling", "Avg + Max (384d)"],
+      ["Dense Head", "64u ReLU → Softmax"]
     ],
-    note: "Winning config (baseline: 48 units, 0.5 dropout, 1e-3 lr • 365,987 params). Processes every tweet forward (left → right) and backward (right → left) simultaneously, capturing both preceding negation ('not good') and trailing context."
+    note: "Overall Winner (Test Macro-F1: 0.7560 • Weighted-F1: 0.8030). Processes every tweet forward (left → right) and backward (right → left), then combines GlobalAveragePooling1D and GlobalMaxPooling1D across all timesteps before Stage-2 GloVe fine-tuning."
   },
   lstm: {
     steps: [
-      ["Input", "Tokens (40)"],
-      ["Embedding", "5036→64d + Mask"],
-      ["Dropout", "p = 0.3"],
-      ["LSTM Layer", "Single Dir (48u)", true],
-      ["Dropout", "p = 0.3"],
-      ["Dense", "Softmax (3)"]
+      ["Input", "Tokens (55)"],
+      ["Embedding", "GloVe 200d (Frozen Peak)"],
+      ["SpatialDropout", "p = 0.3"],
+      ["LSTM Layer", "Single Dir (96u)", true],
+      ["Dual Pooling", "Avg + Max (192d)"],
+      ["Dense Head", "64u ReLU → Softmax"]
     ],
-    note: "Winning config (dropout_0.3: 48 units, 0.3 dropout, 1e-3 lr • 344,147 params). Uses input, forget, and output gates with a dedicated cell state to preserve long-range dependencies left → right."
+    note: "Runner-up (Test Macro-F1: 0.7504 • Weighted-F1: 0.7952). Uses input, forget, and output gates with a dedicated cell state to retain long-range dependencies left → right, peaking during Stage-1 frozen GloVe warmup."
   },
   rnn: {
     steps: [
-      ["Input", "Tokens (40)"],
-      ["Embedding", "5036→64d + Mask"],
-      ["Dropout", "p = 0.5"],
-      ["SimpleRNN", "tanh (48u, lr=3e-4)", true],
-      ["Dropout", "p = 0.5"],
-      ["Dense", "Softmax (3)"]
+      ["Input", "Tokens (55)"],
+      ["Embedding", "GloVe 200d (Frozen Peak)"],
+      ["SpatialDropout", "p = 0.3"],
+      ["SimpleRNN", "tanh (96u)", true],
+      ["Dual Pooling", "Avg + Max (192d)"],
+      ["Dense Head", "64u ReLU → Softmax"]
     ],
-    note: "Winning config (lr_0.0003: 48 units, 0.5 dropout, 3e-4 lr • 327,875 params). Baseline recurrent network updating a single hidden state per timestep—fast and compact, though early sentiment cues fade in longer tweets."
+    note: "Recurrent Baseline (Test Macro-F1: 0.7277 • Weighted-F1: 0.7832). Updates a single hidden state per timestep—fast and lightweight, boosted significantly by Dual Pooling over the full sequence."
   }
 };
 
@@ -1305,9 +1351,9 @@ function renderArch(key) {
   $("archNote").textContent = spec.note;
 }
 renderArch("bilstm");
-document.querySelectorAll(".seg-btn").forEach(btn => {
+document.querySelectorAll("#archExplorerSwitch .seg-btn").forEach(btn => {
   btn.onclick = () => {
-    document.querySelectorAll(".seg-btn").forEach(b => {
+    document.querySelectorAll("#archExplorerSwitch .seg-btn").forEach(b => {
       b.classList.remove("active");
       b.setAttribute("aria-selected", "false");
     });
@@ -1412,10 +1458,15 @@ document.addEventListener("keydown", e => {
 
 function renderCharts() {
   const items = [
-    ["plots/cm_SimpleRNN.png", "SimpleRNN Confusion Matrix"],
     ["plots/cm_BiLSTM.png", "BiLSTM Confusion Matrix"],
+    ["plots/accuracy_BiLSTM.png", "BiLSTM Accuracy Curve"],
     ["plots/loss_BiLSTM.png", "BiLSTM Loss Curve"],
-    ["plots/accuracy_BiLSTM.png", "BiLSTM Accuracy Curve"]
+    ["plots/cm_LSTM.png", "LSTM Confusion Matrix"],
+    ["plots/accuracy_LSTM.png", "LSTM Accuracy Curve"],
+    ["plots/loss_LSTM.png", "LSTM Loss Curve"],
+    ["plots/cm_SimpleRNN.png", "SimpleRNN Confusion Matrix"],
+    ["plots/accuracy_SimpleRNN.png", "SimpleRNN Accuracy Curve"],
+    ["plots/loss_SimpleRNN.png", "SimpleRNN Loss Curve"]
   ];
   const grid = $("chartsGrid");
   grid.innerHTML = "";
@@ -1447,77 +1498,55 @@ function renderCharts() {
   });
 }
 
-function fmtScore(val, maxVal) {
-  if (!Number.isFinite(val)) return "—";
-  const formatted = val.toFixed(4);
-  return val === maxVal ? `<span class="best-val">${formatted}</span>` : formatted;
-}
-
 function renderBenchmarks(res) {
-  const d = res.data || FALLBACK_RESULTS.data;
+  const testN = res.test_samples || 2196;
+  const totalN = Math.round(testN / 0.15);
+  const trainN = totalN - testN * 2;
+
   $("kpiGrid").innerHTML = [
-    ["Total Tweets", (d.total ?? 14221).toLocaleString()],
-    ["Train Split (70%)", (d.train ?? 9954).toLocaleString()],
-    ["Validation (15%)", (d.val ?? 2133).toLocaleString()],
-    ["Test Split (15%)", (d.test ?? 2134).toLocaleString()]
+    ["Total Tweets", totalN.toLocaleString()],
+    ["Train Split (70%)", trainN.toLocaleString()],
+    ["Validation (15%)", testN.toLocaleString()],
+    ["Test Split (15%)", testN.toLocaleString()]
   ].map(([lbl, val]) => `<div class="kpi-card"><div class="kpi-val mono">${val}</div><div class="kpi-lbl">${lbl}</div></div>`).join("");
 
-  const rows = [];
-  const mb = res.majority_baseline || FALLBACK_RESULTS.majority_baseline;
-  if (mb) {
-    rows.push({
-      name: "Majority Baseline",
-      cfg: "always-negative",
-      acc: mb.accuracy,
-      f1: mb.macro_f1,
-      params: "—"
-    });
-  }
-  const chosen = res.chosen || FALLBACK_RESULTS.chosen;
+  const order = ["BiLSTM", "LSTM", "SimpleRNN"];
   const models = res.models || FALLBACK_RESULTS.models;
-  Object.entries(models).forEach(([name, m]) => {
-    const paramCount = m.parameters ?? m.params;
-    rows.push({
-      name,
-      cfg: chosen[name] || "—",
-      acc: m.accuracy,
-      f1: m.macro_f1,
-      params: Number.isFinite(paramCount) ? paramCount.toLocaleString() : "—",
-      win: name === "BiLSTM"
-    });
-  });
+  const winner = res.winner || "BiLSTM";
 
-  $("resultsBody").innerHTML = rows.map(r => {
-    const validAcc = Number.isFinite(r.acc);
-    const validF1 = Number.isFinite(r.f1);
-    const f1Pct = validF1 ? Math.min(100, Math.max(0, r.f1 * 100)) : 0;
+  $("resultsBody").innerHTML = order.map(name => {
+    const m = models[name];
+    if (!m) return "";
+    const f1Pct = Math.min(100, Math.max(0, m.test_macro_f1 * 100));
+    const isWin = name === winner;
+    const negF1 = m.per_class?.negative?.f1?.toFixed(4) ?? "—";
+    const neuF1 = m.per_class?.neutral?.f1?.toFixed(4) ?? "—";
+    const posF1 = m.per_class?.positive?.f1?.toFixed(4) ?? "—";
     return `
-      <tr class="${r.win ? "win-row" : ""}">
-        <td data-label="Model"><strong>${r.name}</strong></td>
-        <td data-label="Best Config" class="mono">${r.cfg}</td>
-        <td data-label="Accuracy" class="mono">${validAcc ? (r.acc * 100).toFixed(2) + "%" : "—"}</td>
+      <tr class="${isWin ? "win-row" : ""}">
+        <td data-label="Model"><strong>${name}</strong>${isWin ? " ★" : ""}</td>
         <td data-label="Macro F1">
           <div class="f1-cell mono">
-            <span>${validF1 ? r.f1.toFixed(4) : "—"}</span>
+            <span class="${isWin ? "best-val" : ""}">${m.test_macro_f1.toFixed(4)}</span>
             <div class="f1-track"><span class="f1-fill" style="width:${f1Pct}%"></span></div>
           </div>
         </td>
-        <td data-label="Parameters" class="mono">${r.params}</td>
+        <td data-label="Weighted F1" class="mono">${m.test_weighted_f1.toFixed(4)}</td>
+        <td data-label="Accuracy" class="mono">${(m.test_accuracy * 100).toFixed(2)}%</td>
+        <td data-label="Neg / Neu / Pos F1" class="mono">${negF1} / ${neuF1} / ${posF1}</td>
       </tr>`;
   }).join("");
 
-  const names = { rnn: "SimpleRNN", lstm: "LSTM", bilstm: "BiLSTM" };
-  const tuning = res.experiments_val_macro_f1 || FALLBACK_RESULTS.experiments_val_macro_f1;
-  $("tuningBody").innerHTML = Object.entries(tuning).map(([k, v]) => {
-    const nums = [v.baseline, v.units_32, v["dropout_0.3"], v["lr_0.0003"]].filter(Number.isFinite);
-    const rowMax = nums.length ? Math.max(...nums) : null;
+  $("perClassBody").innerHTML = order.map(name => {
+    const pc = models[name]?.per_class;
+    if (!pc) return "";
+    const fmt = c => `${c.precision.toFixed(2)} / ${c.recall.toFixed(2)} / <strong>${c.f1.toFixed(4)}</strong>`;
     return `
       <tr>
-        <td data-label="Architecture"><strong>${names[k] || k}</strong></td>
-        <td data-label="Baseline" class="mono">${fmtScore(v.baseline, rowMax)}</td>
-        <td data-label="Units = 32" class="mono">${fmtScore(v.units_32, rowMax)}</td>
-        <td data-label="Dropout = 0.3" class="mono">${fmtScore(v["dropout_0.3"], rowMax)}</td>
-        <td data-label="LR = 0.0003" class="mono">${fmtScore(v["lr_0.0003"], rowMax)}</td>
+        <td data-label="Architecture"><strong>${name}</strong></td>
+        <td data-label="Negative (P/R/F1)" class="mono">${fmt(pc.negative)}</td>
+        <td data-label="Neutral (P/R/F1)" class="mono">${fmt(pc.neutral)}</td>
+        <td data-label="Positive (P/R/F1)" class="mono">${fmt(pc.positive)}</td>
       </tr>`;
   }).join("");
 }
@@ -1533,45 +1562,41 @@ async function loadJSON(url) {
   renderBenchmarks(FALLBACK_RESULTS);
 
   try {
-    const [model, tests, results] = await Promise.all([
+    const [modelData, parityData, resultsData] = await Promise.all([
       loadJSON("model.json"),
       loadJSON("parity.json").catch(() => null),
       loadJSON("results.json").catch(() => null)
     ]);
 
-    if (results) renderBenchmarks(results);
+    if (resultsData) renderBenchmarks(resultsData);
 
-    if (typeof window.createModel !== "function") {
-      throw new Error("infer.js did not expose createModel(model). Verify infer.js is loaded.");
+    if (typeof window.SentimentEngine !== "function") {
+      throw new Error("infer.js did not expose SentimentEngine. Verify infer.js is loaded.");
     }
 
-    const labels = Array.isArray(model.labels) && model.labels.length === 3
-      ? model.labels
-      : ["negative", "neutral", "positive"];
-    const maxlen = Number.isFinite(model.maxlen) ? model.maxlen : 40;
+    engine = new window.SentimentEngine(modelData);
+    const labels = engine.cfg.classes || ["negative", "neutral", "positive"];
+    const maxlen = engine.cfg.max_len || 55;
 
     const badge = $("modeBadge");
-    if (model.is_sample) {
-      badge.className = "pill-badge sample mono";
-      $("modeText").textContent = "SAMPLE WEIGHTS";
-    } else {
-      badge.className = "pill-badge live mono";
-      $("modeText").textContent = "TRAINED BILSTM • LIVE";
-    }
-
-    const predict = window.createModel(model);
     let passed = true;
 
-    if (Array.isArray(tests) && tests.length > 0) {
-      passed = tests.every(t => {
-        const out = predict(t.text);
-        return Array.isArray(out.probs) && out.probs.every((p, i) => Math.abs(p - t.probs[i]) < 0.001);
-      });
-      $("parityStatus").textContent = passed
-        ? "✅ Parity check passed — JS tensor math matches Python reference"
-        : "❌ Parity check failed — model.json and parity.json mismatch";
+    if (parityData && Array.isArray(parityData.samples) && parityData.samples.length > 0) {
+      const check = engine.verifyParity(parityData);
+      passed = check.passed;
+      if (passed) {
+        badge.className = "pill-badge live mono";
+        $("modeText").textContent = `3 MODELS LIVE • PARITY ${check.maxDiff.toExponential(2)}`;
+        $("parityStatus").textContent = `✅ Parity check passed across ${check.sampleCount} test tweets × 3 models (max diff: ${check.maxDiff.toExponential(2)})`;
+      } else {
+        badge.className = "pill-badge error mono";
+        $("modeText").textContent = "PARITY WARNING";
+        $("parityStatus").textContent = `❌ Parity check failed (max diff: ${check.maxDiff.toExponential(2)})`;
+      }
     } else {
-      $("parityStatus").textContent = "✅ Trained BiLSTM model loaded and ready for inference";
+      badge.className = "pill-badge live mono";
+      $("modeText").textContent = "3 MODELS • LIVE";
+      $("parityStatus").textContent = "✅ BiLSTM, LSTM, and SimpleRNN Float32 weights loaded and ready";
     }
 
     $("analyzeBtn").disabled = !passed;
@@ -1589,21 +1614,20 @@ async function loadJSON(url) {
       let res;
 
       try {
-        res = predict(rawText);
+        res = engine.predict(rawText, activeStudioModel);
       } catch (err) {
         showAlert("Inference error: " + (err && err.message ? err.message : String(err)), true);
         return;
       }
 
       const elapsedMs = (performance.now() - t0).toFixed(1);
-      const tokenCount = Array.isArray(res && res.tokens)
-        ? res.tokens.length
-        : Number((res && res.tokens) || 0);
+      const tokenCount = Array.isArray(res.mapped) ? res.mapped.length : 0;
 
       $("emptyState").hidden = true;
       $("resultPane").hidden = false;
       $("telemetryActions").hidden = false;
       $("latencyBadge").textContent = `${elapsedMs} ms`;
+      $("verdictArchTag").textContent = `${activeStudioModel} Prediction`;
 
       if (!tokenCount || !Array.isArray(res.probs) || res.probs.length < 3 || !res.probs.every(Number.isFinite)) {
         $("verdictBox").className = "verdict-card neutral";
@@ -1617,9 +1641,8 @@ async function loadJSON(url) {
         return;
       }
 
-      const topIdx = res.probs.indexOf(Math.max(...res.probs));
-      const topLabel = labels[topIdx] || "neutral";
-      const conf = res.probs[topIdx];
+      const topLabel = res.label || "neutral";
+      const conf = res.confidence;
 
       $("verdictBox").className = `verdict-card ${topLabel}`;
       $("verdictLabel").textContent = topLabel;
@@ -1642,7 +1665,7 @@ async function loadJSON(url) {
 
       const cloud = $("tokenList");
       cloud.innerHTML = "";
-      (res.mapped || []).forEach(t => {
+      res.mapped.forEach(t => {
         const chip = document.createElement("span");
         chip.className = `tok mono ${t.known ? "" : "unk"}`;
         chip.title = `Vocab ID: ${t.id}`;
@@ -1651,7 +1674,7 @@ async function loadJSON(url) {
       });
 
       const breakdown = labels.map((l, i) => `${l}: ${(res.probs[i] * 100).toFixed(1)}%`).join(" | ");
-      lastPredictionSummary = `Tweet: "${rawText.trim()}" -> ${topLabel.toUpperCase()} (${(conf * 100).toFixed(1)}%) [${breakdown}]`;
+      lastPredictionSummary = `[${activeStudioModel}] Tweet: "${rawText.trim()}" -> ${topLabel.toUpperCase()} (${(conf * 100).toFixed(1)}%) [${breakdown}]`;
     };
   } catch (e) {
     const badge = $("modeBadge");

@@ -1,59 +1,79 @@
 /**
- * infer.js — Pure-JavaScript BiLSTM inference engine for rnn-vs-bilstm-tweet-sentiment
- * Zero external dependencies. Matches Python preprocessing, Keras Embedding(mask_zero=True),
- * Bidirectional LSTM (forward + backward), and Dense Softmax classification.
+ * infer.js — Pure-JavaScript Multi-Architecture Inference Engine
+ * Supports SimpleRNN, LSTM, and Bidirectional LSTM with GloVe 200d + Dual Pooling (Avg + Max).
+ * Zero external dependencies. Matches Python preprocessing and Keras Float32 tensor math.
  */
 (function (global) {
   "use strict";
 
-  const DEFAULT_LABELS = ["negative", "neutral", "positive"];
-  const DEFAULT_MAXLEN = 40;
-  const DEFAULT_UNK_ID = 1;
-
   const EMOJI_MAP = {
-    "😀": "emopos",
-    "😂": "emolaugh",
-    "😍": "emopos",
-    "😊": "emopos",
-    "👍": "emopos",
-    "🔥": "emofire",
-    "😭": "emocry",
-    "😢": "emoneg",
-    "😡": "emoneg",
-    "👎": "emoneg",
-    "💔": "emoneg",
+    "😡": " angry face ",
+    "🤬": " angry face ",
+    "😤": " face with steam from nose ",
+    "😭": " loudly crying face ",
+    "😢": " crying face ",
+    "😞": " disappointed face ",
+    "😒": " unamused face ",
+    "🙄": " face with rolling eyes ",
+    "💔": " broken heart ",
+    "👎": " thumbs down ",
+    "😊": " smiling face ",
+    "😄": " grinning face ",
+    "😀": " grinning face ",
+    "😂": " face with tears of joy ",
+    "😍": " heart eyes ",
+    "❤️": " red heart ",
+    "❤": " red heart ",
+    "👍": " thumbs up ",
+    "🙏": " folded hands ",
+    "🎉": " party popper ",
+    "🔥": " fire ",
+    "✈️": " airplane ",
+    "✈": " airplane "
   };
 
-  /**
-   * Exact JS port of Python `clean(t)` from the training notebook.
-   */
-  function cleanTweet(text, emojiMap = EMOJI_MAP) {
-    let t = String(text ?? "")
-      .toLowerCase()
-      .replace(/&amp;/g, " and ");
-
-    for (const [emoji, token] of Object.entries(emojiMap)) {
-      t = t.split(emoji).join(` ${token} `);
+  function decodeF32(tensorObj) {
+    const bin = atob(tensorObj.b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
     }
+    return {
+      shape: tensorObj.shape,
+      data: new Float32Array(bytes.buffer)
+    };
+  }
 
-    t = t.replace(/https?:\/\/\S+|www\.\S+/g, " ");
-    t = t.replace(/@[a-z0-9_]+/g, " ");
-    t = t.replace(/[’']/g, "");
-    t = t.replace(/[^a-z0-9!?]+/g, " ");
-    t = t.replace(/([a-z!?])\1{2,}/g, "$1$1");
+  /**
+   * Exact JS port of Python `clean_tweet()` preprocessing.
+   */
+  function cleanTweet(text) {
+    let t = String(text ?? "").replace(/&amp;/g, " and ");
+    for (const [em, rep] of Object.entries(EMOJI_MAP)) {
+      t = t.split(em).join(rep);
+    }
+    t = t.replace(/@[A-Za-z0-9_]+/g, " user ");
+    t = t.replace(/https?:\/\/\S+|www\.\S+/g, " url ");
+    t = t.replace(/#(\w+)/g, (_, tag) => {
+      const parts = tag.match(/[A-Z]?[a-z]+|[A-Z]+(?=[A-Z][a-z]|\b)|\d+/g);
+      return parts ? parts.join(" ") : tag;
+    });
+    t = t.toLowerCase().replace(/’/g, "'");
+    t = t.replace(/\bcan't\b/g, "cannot");
+    t = t.replace(/\bwon't\b/g, "will not");
+    t = t.replace(/n't\b/g, " not");
+    t = t.replace(/'re\b/g, " are");
+    t = t.replace(/'ve\b/g, " have");
+    t = t.replace(/'ll\b/g, " will");
+    t = t.replace(/'d\b/g, " would");
+    t = t.replace(/'m\b/g, " am");
     t = t.replace(/([!?])/g, " $1 ");
-
-    const trimmed = t.trim();
-    return trimmed ? trimmed.split(/\s+/) : [];
+    t = t.replace(/[^a-z!? ]/g, " ");
+    return t.replace(/\s+/g, " ").trim();
   }
 
   function sigmoid(x) {
-    if (x >= 0) {
-      const z = Math.exp(-x);
-      return 1 / (1 + z);
-    }
-    const z = Math.exp(x);
-    return z / (1 + z);
+    return x >= 0 ? 1 / (1 + Math.exp(-x)) : Math.exp(x) / (1 + Math.exp(x));
   }
 
   function softmax(logits) {
@@ -64,381 +84,282 @@
     const exps = new Float64Array(logits.length);
     let sum = 0;
     for (let i = 0; i < logits.length; i++) {
-      const e = Math.exp(logits[i] - maxVal);
-      exps[i] = e;
-      sum += e;
+      exps[i] = Math.exp(logits[i] - maxVal);
+      sum += exps[i];
     }
-    const probs = new Array(logits.length);
-    for (let i = 0; i < logits.length; i++) {
-      probs[i] = sum > 0 ? exps[i] / sum : 1 / logits.length;
-    }
-    return probs;
+    return Array.from(exps, (v) => (sum > 0 ? v / sum : 1 / logits.length));
   }
 
-  function transpose2D(mat) {
-    const rows = mat.length;
-    const cols = mat[0].length;
-    const out = new Array(cols);
-    for (let c = 0; c < cols; c++) {
-      const row = new Float64Array(rows);
-      for (let r = 0; r < rows; r++) {
-        row[r] = mat[r][c];
+  function runSimpleRNN(embSeq, T, D, layer) {
+    const units = layer.bias.shape[0];
+    const kx = layer.kernel.data;
+    const kh = layer.recurrent_kernel.data;
+    const b = layer.bias.data;
+    const out = new Float32Array(T * units);
+    let hPrev = new Float32Array(units);
+
+    for (let t = 0; t < T; t++) {
+      const xOff = t * D;
+      const hCurr = new Float32Array(units);
+      for (let u = 0; u < units; u++) {
+        let acc = b[u];
+        for (let d = 0; d < D; d++) acc += embSeq[xOff + d] * kx[d * units + u];
+        for (let p = 0; p < units; p++) acc += hPrev[p] * kh[p * units + u];
+        const v = Math.tanh(acc);
+        hCurr[u] = v;
+        out[t * units + u] = v;
       }
-      out[c] = row;
+      hPrev = hCurr;
+    }
+    return { seq: out, dim: units };
+  }
+
+  function runLSTM(embSeq, T, D, layer, reverse = false) {
+    const units = layer.bias.shape[0] / 4;
+    const u4 = units * 4;
+    const kx = layer.kernel.data;
+    const kh = layer.recurrent_kernel.data;
+    const b = layer.bias.data;
+    const out = new Float32Array(T * units);
+    let hPrev = new Float32Array(units);
+    let cPrev = new Float32Array(units);
+
+    for (let step = 0; step < T; step++) {
+      const t = reverse ? T - 1 - step : step;
+      const xOff = t * D;
+      const gates = new Float32Array(u4);
+      for (let g = 0; g < u4; g++) gates[g] = b[g];
+
+      for (let d = 0; d < D; d++) {
+        const xv = embSeq[xOff + d];
+        if (xv === 0) continue;
+        const row = d * u4;
+        for (let g = 0; g < u4; g++) gates[g] += xv * kx[row + g];
+      }
+
+      for (let p = 0; p < units; p++) {
+        const hv = hPrev[p];
+        if (hv === 0) continue;
+        const row = p * u4;
+        for (let g = 0; g < u4; g++) gates[g] += hv * kh[row + g];
+      }
+
+      const hCurr = new Float32Array(units);
+      const cCurr = new Float32Array(units);
+      for (let u = 0; u < units; u++) {
+        const iGate = sigmoid(gates[u]);
+        const fGate = sigmoid(gates[units + u]);
+        const cCand = Math.tanh(gates[2 * units + u]);
+        const oGate = sigmoid(gates[3 * units + u]);
+        const cVal = fGate * cPrev[u] + iGate * cCand;
+        const hVal = oGate * Math.tanh(cVal);
+        cCurr[u] = cVal;
+        hCurr[u] = hVal;
+        out[t * units + u] = hVal;
+      }
+      hPrev = hCurr;
+      cPrev = cCurr;
+    }
+    return { seq: out, dim: units };
+  }
+
+  function dualPool(seq, T, dim) {
+    const pooled = new Float32Array(dim * 2);
+    for (let d = 0; d < dim; d++) {
+      let sum = 0;
+      let maxVal = -Infinity;
+      for (let t = 0; t < T; t++) {
+        const v = seq[t * dim + d];
+        sum += v;
+        if (v > maxVal) maxVal = v;
+      }
+      pooled[d] = sum / T;
+      pooled[dim + d] = maxVal;
+    }
+    return pooled;
+  }
+
+  function denseForward(x, layer, relu) {
+    const [inDim, outDim] = layer.kernel.shape;
+    const w = layer.kernel.data;
+    const b = layer.bias.data;
+    const out = new Float32Array(outDim);
+    for (let o = 0; o < outDim; o++) {
+      let acc = b[o];
+      for (let i = 0; i < inDim; i++) acc += x[i] * w[i * outDim + o];
+      out[o] = relu ? Math.max(0, acc) : acc;
     }
     return out;
   }
 
-  function normalizeBias(rawBias, expectedLen) {
-    if (!Array.isArray(rawBias)) {
-      throw new Error("LSTM bias vector is missing or invalid in model.json.");
-    }
-    // Handle PyTorch-style concatenated [bias_ih, bias_hh] of length 8*H if present
-    if (rawBias.length === expectedLen * 2) {
-      const merged = new Float64Array(expectedLen);
-      for (let i = 0; i < expectedLen; i++) {
-        merged[i] = rawBias[i] + rawBias[i + expectedLen];
-      }
-      return merged;
-    }
-    return Float64Array.from(rawBias);
-  }
+  class SentimentEngine {
+    constructor(modelData) {
+      this.cfg = modelData.config;
+      this.winner = modelData.winner || "BiLSTM";
+      this.vocab = modelData.vocab;
+      this.sharedEmb = decodeF32(modelData.shared_embedding);
+      this.models = {};
 
-  function normalizeLSTM(layerObj, embDim) {
-    if (!layerObj || typeof layerObj !== "object") {
-      throw new Error("Missing LSTM weights (forward/backward) in model.json.");
-    }
-
-    let W = layerObj.kernel || layerObj.W || layerObj.W_i || layerObj.Wi || layerObj[0];
-    let U = layerObj.recurrent_kernel || layerObj.U || layerObj.W_h || layerObj.Wh || layerObj[1];
-    const bRaw = layerObj.bias || layerObj.b || layerObj[2];
-
-    if (!Array.isArray(W) || !Array.isArray(U)) {
-      throw new Error("Invalid LSTM kernel/recurrent_kernel matrices in model.json.");
-    }
-
-    // Ensure W has shape [embDim, 4 * units]
-    if (W.length !== embDim && W[0] && W[0].length === embDim) {
-      W = transpose2D(W);
-    }
-
-    const fourH = W[0].length;
-    const units = fourH >> 2;
-    if (units * 4 !== fourH) {
-      throw new Error(`Unexpected LSTM gate dimension ${fourH}; expected multiple of 4.`);
-    }
-
-    // Ensure U has shape [units, 4 * units]
-    if (U.length !== units && U[0] && U[0].length === units) {
-      U = transpose2D(U);
-    }
-
-    const b = normalizeBias(bRaw, fourH);
-
-    // Flatten W and U to contiguous Float64Arrays for fast inner loops
-    const wFlat = new Float64Array(embDim * fourH);
-    for (let d = 0; d < embDim; d++) {
-      const row = W[d];
-      const offset = d * fourH;
-      for (let g = 0; g < fourH; g++) {
-        wFlat[offset + g] = row[g];
-      }
-    }
-
-    const uFlat = new Float64Array(units * fourH);
-    for (let u = 0; u < units; u++) {
-      const row = U[u];
-      const offset = u * fourH;
-      for (let g = 0; g < fourH; g++) {
-        uFlat[offset + g] = row[g];
-      }
-    }
-
-    return { units, fourH, embDim, wFlat, uFlat, b };
-  }
-
-  function normalizeDense(denseObj, inDim, numClasses) {
-    if (!denseObj || typeof denseObj !== "object") {
-      throw new Error("Missing Dense output layer weights in model.json.");
-    }
-
-    let W = denseObj.kernel || denseObj.W || denseObj.weights || denseObj[0];
-    const bRaw = denseObj.bias || denseObj.b || denseObj[1];
-
-    if (!Array.isArray(W) || !Array.isArray(bRaw)) {
-      throw new Error("Invalid Dense kernel/bias in model.json.");
-    }
-
-    // Ensure W has shape [inDim, numClasses]
-    if (W.length !== inDim && W[0] && W[0].length === inDim) {
-      W = transpose2D(W);
-    }
-
-    return {
-      W: W.map((row) => Float64Array.from(row)),
-      b: Float64Array.from(bRaw.slice(0, numClasses)),
-    };
-  }
-
-  /**
-   * Runs a Keras-compatible LSTM pass over `seqEmbeddings` (array of Float64Array[embDim]).
-   * Keras LSTM gate order: [input (i), forget (f), cell (c), output (o)].
-   */
-  function runLSTM(seqEmbeddings, lstm, goBackwards) {
-    const { units, fourH, embDim, wFlat, uFlat, b } = lstm;
-    const h = new Float64Array(units);
-    const c = new Float64Array(units);
-    const gates = new Float64Array(fourH);
-
-    const len = seqEmbeddings.length;
-    const start = goBackwards ? len - 1 : 0;
-    const end = goBackwards ? -1 : len;
-    const step = goBackwards ? -1 : 1;
-
-    for (let t = start; t !== end; t += step) {
-      const x = seqEmbeddings[t];
-
-      // Initialize gates with bias
-      for (let g = 0; g < fourH; g++) {
-        gates[g] = b[g];
-      }
-
-      // Accumulate x * W
-      for (let d = 0; d < embDim; d++) {
-        const xd = x[d];
-        if (xd === 0) continue;
-        const wOffset = d * fourH;
-        for (let g = 0; g < fourH; g++) {
-          gates[g] += xd * wFlat[wOffset + g];
-        }
-      }
-
-      // Accumulate h_{t-1} * U
-      for (let j = 0; j < units; j++) {
-        const hj = h[j];
-        if (hj === 0) continue;
-        const uOffset = j * fourH;
-        for (let g = 0; g < fourH; g++) {
-          gates[g] += hj * uFlat[uOffset + g];
-        }
-      }
-
-      // Update cell and hidden state
-      const fOffset = units;
-      const cOffset = units * 2;
-      const oOffset = units * 3;
-
-      for (let j = 0; j < units; j++) {
-        const iGate = sigmoid(gates[j]);
-        const fGate = sigmoid(gates[fOffset + j]);
-        const cCand = Math.tanh(gates[cOffset + j]);
-        const oGate = sigmoid(gates[oOffset + j]);
-
-        const cNext = fGate * c[j] + iGate * cCand;
-        c[j] = cNext;
-        h[j] = oGate * Math.tanh(cNext);
-      }
-    }
-
-    return h;
-  }
-
-  function extractWeights(model) {
-    const rawVocab = model.vocab || model.stoi || model.word_index || model.vocabulary;
-    if (!rawVocab || typeof rawVocab !== "object") {
-      throw new Error(
-        `Vocabulary not found in model.json (keys: ${Object.keys(model).join(", ")}).`
-      );
-    }
-
-    // Support both Array vocabularies (['<pad>', '<unk>', 'to', ...]) and Object maps ({ word: id })
-    const vocab = Object.create(null);
-    if (Array.isArray(rawVocab)) {
-      for (let i = 0; i < rawVocab.length; i++) {
-        vocab[String(rawVocab[i])] = i;
-      }
-    } else {
-      for (const [word, id] of Object.entries(rawVocab)) {
-        vocab[word] = Number(id);
-      }
-    }
-
-    const emojiMap =
-      model.emoji && typeof model.emoji === "object" && !Array.isArray(model.emoji)
-        ? model.emoji
-        : EMOJI_MAP;
-
-    let embRaw =
-      model.embedding ||
-      model.emb ||
-      model.E ||
-      (model.weights && !Array.isArray(model.weights) && (model.weights.embedding || model.weights.emb));
-
-    let fwdRaw =
-      model.forward ||
-      model.fwd ||
-      model.lstm_fwd ||
-      model.forward_lstm ||
-      (model.bilstm && (model.bilstm.forward || model.bilstm.fwd)) ||
-      (model.weights && !Array.isArray(model.weights) && (model.weights.forward || model.weights.fwd));
-
-    let bwdRaw =
-      model.backward ||
-      model.bwd ||
-      model.lstm_bwd ||
-      model.backward_lstm ||
-      (model.bilstm && (model.bilstm.backward || model.bilstm.bwd)) ||
-      (model.weights && !Array.isArray(model.weights) && (model.weights.backward || model.weights.bwd));
-
-    let denseRaw =
-      model.dense ||
-      model.fc ||
-      model.classifier ||
-      model.output ||
-      (model.weights && !Array.isArray(model.weights) && (model.weights.dense || model.weights.fc));
-
-    // Support flat top-level keys (fwd_kernel / fwd_W, etc.)
-    if (!fwdRaw && (model.fwd_kernel || model.fwd_W)) {
-      fwdRaw = {
-        kernel: model.fwd_kernel || model.fwd_W,
-        recurrent_kernel: model.fwd_recurrent_kernel || model.fwd_U,
-        bias: model.fwd_bias || model.fwd_b,
-      };
-    }
-    if (!bwdRaw && (model.bwd_kernel || model.bwd_W)) {
-      bwdRaw = {
-        kernel: model.bwd_kernel || model.bwd_W,
-        recurrent_kernel: model.bwd_recurrent_kernel || model.bwd_U,
-        bias: model.bwd_bias || model.bwd_b,
-      };
-    }
-    if (!denseRaw && (model.dense_kernel || model.dense_W)) {
-      denseRaw = {
-        kernel: model.dense_kernel || model.dense_W,
-        bias: model.dense_bias || model.dense_b,
-      };
-    }
-
-    // Support raw Keras model.get_weights() list of 9 tensors
-    if (Array.isArray(model.weights) && model.weights.length >= 9) {
-      embRaw = model.weights[0];
-      fwdRaw = { kernel: model.weights[1], recurrent_kernel: model.weights[2], bias: model.weights[3] };
-      bwdRaw = { kernel: model.weights[4], recurrent_kernel: model.weights[5], bias: model.weights[6] };
-      denseRaw = { kernel: model.weights[7], bias: model.weights[8] };
-    }
-
-    if (!Array.isArray(embRaw) || !embRaw.length) {
-      throw new Error(
-        `Embedding matrix not found in model.json (keys: ${Object.keys(model).join(", ")}).`
-      );
-    }
-
-    const embDim = embRaw[0].length;
-    const embedding = embRaw.map((row) => Float64Array.from(row));
-    const forward = normalizeLSTM(fwdRaw, embDim);
-    const backward = normalizeLSTM(bwdRaw, embDim);
-    const labels =
-      Array.isArray(model.labels) && model.labels.length === 3
-        ? model.labels
-        : DEFAULT_LABELS;
-    const dense = normalizeDense(denseRaw, forward.units + backward.units, labels.length);
-
-    return {
-      vocab,
-      emojiMap,
-      embedding,
-      forward,
-      backward,
-      dense,
-      labels,
-      maxlen: Number.isFinite(model.maxlen) ? model.maxlen : DEFAULT_MAXLEN,
-      unkId: Number.isFinite(model.unk_id) ? model.unk_id : DEFAULT_UNK_ID,
-    };
-  }
-
-  /**
-   * Factory expected by index.html: const predict = createModel(model);
-   */
-  function createModel(model) {
-    if (!model || typeof model !== "object") {
-      throw new Error("createModel requires a parsed model.json object.");
-    }
-
-    const { vocab, emojiMap, embedding, forward, backward, dense, labels, maxlen, unkId } =
-      extractWeights(model);
-    const vocabSize = embedding.length;
-
-    return function predict(text) {
-      const cleaned = cleanTweet(text, emojiMap);
-      const truncated = cleaned.length > maxlen;
-      const sliced = cleaned.slice(0, maxlen);
-
-      if (sliced.length === 0) {
-        return {
-          probs: [0, 0, 0],
-          tokens: 0,
-          mapped: [],
-          truncated: false,
-          unknown: 0,
+      for (const [name, m] of Object.entries(modelData.models)) {
+        const parsed = {
+          type: m.type,
+          emb: m.uses_shared_embedding ? this.sharedEmb : decodeF32(m.embedding),
+          dense1: { kernel: decodeF32(m.dense1.kernel), bias: decodeF32(m.dense1.bias) },
+          dense2: { kernel: decodeF32(m.dense2.kernel), bias: decodeF32(m.dense2.bias) }
         };
+        if (m.type === "SimpleRNN") {
+          parsed.rnn = {
+            kernel: decodeF32(m.rnn.kernel),
+            recurrent_kernel: decodeF32(m.rnn.recurrent_kernel),
+            bias: decodeF32(m.rnn.bias)
+          };
+        } else if (m.type === "LSTM") {
+          parsed.lstm = {
+            kernel: decodeF32(m.lstm.kernel),
+            recurrent_kernel: decodeF32(m.lstm.recurrent_kernel),
+            bias: decodeF32(m.lstm.bias)
+          };
+        } else if (m.type === "BiLSTM") {
+          parsed.forward = {
+            kernel: decodeF32(m.bilstm.forward.kernel),
+            recurrent_kernel: decodeF32(m.bilstm.forward.recurrent_kernel),
+            bias: decodeF32(m.bilstm.forward.bias)
+          };
+          parsed.backward = {
+            kernel: decodeF32(m.bilstm.backward.kernel),
+            recurrent_kernel: decodeF32(m.bilstm.backward.recurrent_kernel),
+            bias: decodeF32(m.bilstm.backward.bias)
+          };
+        }
+        this.models[name] = parsed;
       }
+    }
+
+    tokenize(rawText) {
+      const cleaned = cleanTweet(rawText);
+      const words = cleaned ? cleaned.split(" ") : [];
+      const truncated = words.length > this.cfg.max_len;
+      // Keras pad_sequences defaults to truncating='pre' & padding='pre'
+      const activeWords = words.slice(-this.cfg.max_len);
 
       let unknown = 0;
-      const mapped = new Array(sliced.length);
-      const seqEmbeddings = new Array(sliced.length);
-
-      for (let i = 0; i < sliced.length; i++) {
-        const word = sliced[i];
-        const known = word in vocab;
-        const id = known ? vocab[word] : unkId;
+      const mapped = activeWords.map((word) => {
+        const rawId = this.vocab[word];
+        const known = rawId !== undefined && rawId < this.cfg.max_words;
+        const id = known ? rawId : this.cfg.unk_id;
         if (!known) unknown += 1;
+        return { word, id, known };
+      });
 
-        mapped[i] = { word, id, known };
-        const safeId = id >= 0 && id < vocabSize ? id : unkId;
-        seqEmbeddings[i] = embedding[safeId];
-      }
-
-      // Keras Embedding(mask_zero=True) skips trailing pad tokens in both directions
-      const hFwd = runLSTM(seqEmbeddings, forward, false);
-      const hBwd = runLSTM(seqEmbeddings, backward, true);
-
-      // Concatenate [hFwd, hBwd] -> Dense(3) -> Softmax
-      const numClasses = labels.length;
-      const logits = new Float64Array(numClasses);
-      for (let c = 0; c < numClasses; c++) {
-        logits[c] = dense.b[c];
-      }
-
-      const fwdUnits = hFwd.length;
-      for (let j = 0; j < fwdUnits; j++) {
-        const v = hFwd[j];
-        const wRow = dense.W[j];
-        for (let c = 0; c < numClasses; c++) {
-          logits[c] += v * wRow[c];
-        }
-      }
-
-      const bwdUnits = hBwd.length;
-      for (let j = 0; j < bwdUnits; j++) {
-        const v = hBwd[j];
-        const wRow = dense.W[fwdUnits + j];
-        for (let c = 0; c < numClasses; c++) {
-          logits[c] += v * wRow[c];
-        }
-      }
-
-      const probs = softmax(logits);
+      const activeIds = mapped.map((m) => m.id);
+      const paddedIds = new Array(this.cfg.max_len - activeIds.length).fill(0).concat(activeIds);
 
       return {
-        probs,
-        tokens: mapped.length,
+        cleaned,
+        words: activeWords,
         mapped,
         truncated,
         unknown,
+        tokenIds: paddedIds
       };
-    };
+    }
+
+    predictFromIds(tokenIds, archName = "BiLSTM") {
+      const m = this.models[archName] || this.models[this.winner];
+      const T = this.cfg.max_len;
+      const D = m.emb.shape[1];
+      const embSeq = new Float32Array(T * D);
+
+      for (let t = 0; t < T; t++) {
+        const id = tokenIds[t];
+        const srcOff = id * D;
+        const dstOff = t * D;
+        for (let d = 0; d < D; d++) {
+          embSeq[dstOff + d] = m.emb.data[srcOff + d];
+        }
+      }
+
+      let seqOut, seqDim;
+      if (m.type === "SimpleRNN") {
+        const r = runSimpleRNN(embSeq, T, D, m.rnn);
+        seqOut = r.seq;
+        seqDim = r.dim;
+      } else if (m.type === "LSTM") {
+        const r = runLSTM(embSeq, T, D, m.lstm, false);
+        seqOut = r.seq;
+        seqDim = r.dim;
+      } else {
+        const fwd = runLSTM(embSeq, T, D, m.forward, false);
+        const bwd = runLSTM(embSeq, T, D, m.backward, true);
+        const u = fwd.dim;
+        seqDim = u * 2;
+        seqOut = new Float32Array(T * seqDim);
+        for (let t = 0; t < T; t++) {
+          for (let i = 0; i < u; i++) {
+            seqOut[t * seqDim + i] = fwd.seq[t * u + i];
+            seqOut[t * seqDim + u + i] = bwd.seq[t * u + i];
+          }
+        }
+      }
+
+      const pooled = dualPool(seqOut, T, seqDim);
+      const h1 = denseForward(pooled, m.dense1, true);
+      const logits = denseForward(h1, m.dense2, false);
+      const probs = softmax(logits);
+
+      let bestIdx = 0;
+      for (let i = 1; i < probs.length; i++) {
+        if (probs[i] > probs[bestIdx]) bestIdx = i;
+      }
+
+      return {
+        label: this.cfg.classes[bestIdx],
+        confidence: probs[bestIdx],
+        probs,
+        probabilities: {
+          negative: probs[0],
+          neutral: probs[1],
+          positive: probs[2]
+        }
+      };
+    }
+
+    predict(rawText, archName = "BiLSTM") {
+      const tok = this.tokenize(rawText);
+      if (tok.mapped.length === 0) {
+        return {
+          ...tok,
+          label: "neutral",
+          confidence: 0,
+          probs: [0, 0, 0],
+          probabilities: { negative: 0, neutral: 0, positive: 0 }
+        };
+      }
+      const res = this.predictFromIds(tok.tokenIds, archName);
+      return { ...tok, ...res };
+    }
+
+    verifyParity(parityData) {
+      let maxDiff = 0;
+      const samples = parityData && Array.isArray(parityData.samples) ? parityData.samples : [];
+      for (const sample of samples) {
+        for (const arch of Object.keys(this.models)) {
+          const jsRes = this.predictFromIds(sample.token_ids, arch);
+          const pyProbs = sample.probs[arch];
+          for (let i = 0; i < 3; i++) {
+            const diff = Math.abs(jsRes.probs[i] - pyProbs[i]);
+            if (diff > maxDiff) maxDiff = diff;
+          }
+        }
+      }
+      return {
+        passed: maxDiff <= (parityData.tolerance || 1e-4),
+        maxDiff,
+        sampleCount: samples.length
+      };
+    }
   }
 
-  global.createModel = createModel;
+  global.SentimentEngine = SentimentEngine;
   global.cleanTweet = cleanTweet;
 })(typeof window !== "undefined" ? window : globalThis);
