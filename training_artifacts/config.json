@@ -1,0 +1,14 @@
+{
+  "max_words": 15000,
+  "max_len": 55,
+  "filters": "\"#$%&()*+,-./:;<=>@[\\]^_`{|}~\t\n",
+  "sent_map": {
+    "negative": 0,
+    "neutral": 1,
+    "positive": 2
+  },
+  "winner_model": "BiLSTM",
+  "embed_dim": 200,
+  "test_macro_f1": 0.756,
+  "test_accuracy": 0.7978
+}

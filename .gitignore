@@ -1,7 +1,16 @@
+# Ignore heavy Keras checkpoints in training_artifacts (already in site/downloads & Hugging Face)
+training_artifacts/*.keras
+training_artifacts/*.h5
+training_artifacts/*.weights.h5
+
+# Dataset, local scripts & archives
 data/
+gt.js
+*.zip
+
+# Python / Jupyter / OS / Env
 __pycache__/
 .ipynb_checkpoints/
+*.pyc
 .env
-site_assets.zip
-errors.csv
-docs/
+.DS_Store
