@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project File &amp; Architecture Guide — RNN vs BiLSTM Tweet Sentiment</title>
+
+  <!-- Clean, Expressive Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== Consistent Cerulean Blue & Emerald Green Palette ===== */
+    :root {
+      --bg: #f3f8fc;
+      --card: #ffffff;
+      --raised: #e6f0f8;
+      --ink: #0c1e33;
+      --soft: #47607a;
+      --line: #d1e2f0;
+
+      --ocean: #0284c7;
+      --emerald: #059669;
+      --cyan: #0891b2;
+      --cobalt: #2563eb;
+      --amber: #d97706;
+      --rose: #e11d48;
+
+      --tint-ocean: #e0f2fe;
+      --tint-emerald: #d1fae5;
+      --tint-cyan: #cffafe;
+      --tint-cobalt: #dbeafe;
+      --tint-amber: #fef3c7;
+      --tint-rose: #ffe4e6;
+
+      --code-bg: #0b192c;
+      --code-ink: #e2e8f0;
+
+      --display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --body: 'Figtree', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --shadow: 0 22px 46px -26px rgba(12, 30, 51, 0.24);
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+      --nav-top: calc(12px + env(safe-area-inset-top, 0px));
+      --nav-height: 54px;
+      --dock-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      --dock-height: 52px;
+      color-scheme: light;
+    }
+
+    html.night {
+      --bg: #07111d;
+      --card: #0e1d30;
+      --raised: #152942;
+      --ink: #eff6ff;
+      --soft: #94b3cf;
+      --line: #213a57;
+
+      --ocean: #38bdf8;
+      --emerald: #34d399;
+      --cyan: #22d3ee;
+      --cobalt: #60a5fa;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+
+      --tint-ocean: rgba(56, 189, 248, 0.14);
+      --tint-emerald: rgba(52, 211, 153, 0.14);
+      --tint-cyan: rgba(34, 211, 238, 0.14);
+      --tint-cobalt: rgba(96, 165, 250, 0.14);
+      --tint-amber: rgba(251, 191, 36, 0.14);
+      --tint-rose: rgba(251, 113, 133, 0.14);
+
+      --code-bg: #050c16;
+      --shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.8);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--nav-height) + var(--nav-top) + 24px);
+      overflow-x: hidden;
+    }
+
+    body {
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 1.03rem/1.68 var(--body);
+      padding-bottom: 92px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--display);
+      line-height: 1.13;
+      letter-spacing: -0.025em;
+      overflow-wrap: break-word;
+    }
+
+    h2 {
+      font-size: clamp(1.55rem, 3.8vw, 2.3rem);
+      font-weight: 800;
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 1.25rem 0 0.55rem;
+    }
+
+    p {
+      margin-bottom: 0.85rem;
+      color: var(--soft);
+    }
+
+    p strong, li strong {
+      color: var(--ink);
+    }
+
+    ul, ol {
+      margin-left: 1.35rem;
+      margin-bottom: 0.95rem;
+      color: var(--soft);
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    code {
+      font: 500 0.84em var(--mono);
+      background: var(--raised);
+      color: var(--ocean);
+      padding: 0.12rem 0.42rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 2rem));
+      margin-inline: auto;
+    }
+
+    /* ===== Floating Pill Top Navbar ===== */
+    .top {
+      position: fixed;
+      top: var(--nav-top);
+      left: 0;
+      right: 0;
+      margin-inline: auto;
+      z-index: 50;
+      width: min(1180px, calc(100% - 1.25rem));
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      transition: transform 0.35s var(--ease), opacity 0.3s var(--ease);
+    }
+
+    .top.nav-hidden {
+      transform: translateY(calc(-100% - var(--nav-top) - 16px));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .progress {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: -1px;
+      height: 3px;
+      border-radius: 9px;
+      transform-origin: left;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--ocean), var(--cyan), var(--emerald));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font: 800 1.02rem var(--display);
+      text-decoration: none;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--ocean), var(--emerald));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.84rem;
+      rotate: -5deg;
+      transition: rotate 0.35s var(--ease);
+    }
+
+    .brand:hover .mark {
+      rotate: 5deg;
+    }
+
+    .nav-status {
+      font: 600 0.82rem var(--mono);
+      color: var(--soft);
+      background: var(--raised);
+      padding: 0.25rem 0.85rem;
+      border-radius: 99px;
+    }
+
+    .tools {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 38px;
+      padding: 0.4rem 0.95rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 99px;
+      background: var(--ink);
+      color: var(--card);
+      font: 700 0.86rem var(--body);
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s, border-color 0.25s;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn.ghost:hover:not(:disabled) {
+      border-color: var(--ocean);
+    }
+
+    /* ===== Hero Banner ===== */
+    header.hero {
+      padding: calc(var(--nav-height) + var(--nav-top) + 46px) 0 3.75rem;
+      position: relative;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 14% 20%, color-mix(in srgb, var(--ocean) 15%, transparent), transparent 44%),
+        radial-gradient(circle at 86% 24%, color-mix(in srgb, var(--emerald) 14%, transparent), transparent 45%),
+        var(--bg);
+    }
+
+    header.hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      -webkit-mask-image: linear-gradient(#000, transparent 85%);
+      mask-image: linear-gradient(#000, transparent 85%);
+    }
+
+    header.hero .wrap {
+      position: relative;
+      text-align: center;
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--tint-emerald);
+      color: var(--emerald);
+      border: 1px solid color-mix(in srgb, var(--emerald) 35%, transparent);
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font: 700 0.8rem var(--mono);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+
+    .badge-top i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    header.hero h1 {
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      max-width: 900px;
+      margin: 0 auto 0.9rem;
+      color: var(--ink);
+    }
+
+    header.hero h1 em {
+      font-style: normal;
+      background: linear-gradient(transparent 62%, color-mix(in srgb, var(--ocean) 35%, transparent) 62%);
+    }
+
+    header.hero .subtitle {
+      color: var(--soft);
+      max-width: 760px;
+      margin: 0 auto;
+      font-size: 1.08rem;
+    }
+
+    /* ===== Interactive Pill Tab Bar ===== */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      background: color-mix(in srgb, var(--card) 95%, transparent);
+      backdrop-filter: blur(12px);
+      padding: 0.65rem;
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      margin: -28px auto 2.25rem;
+      position: sticky;
+      top: calc(var(--nav-height) + var(--nav-top) + 10px);
+      z-index: 40;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      background: var(--raised);
+      color: var(--soft);
+      border: 1.5px solid transparent;
+      padding: 0.55rem 1.05rem;
+      border-radius: 99px;
+      cursor: pointer;
+      font: 700 0.88rem var(--body);
+      transition: transform 0.2s var(--ease), background 0.25s, color 0.25s, border-color 0.25s;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      border-color: var(--ocean);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--ocean), var(--emerald));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--ocean) 55%, transparent);
+    }
+
+    html.night .tab-btn.active {
+      color: #06131f;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: rise 0.35s var(--ease);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Bento Cards & Stats Grid ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(165deg, var(--card) 58%, color-mix(in srgb, var(--c, var(--ocean)) 14%, var(--card)));
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 1.35rem 1.45rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s var(--ease), border-color 0.25s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--c, var(--ocean));
+    }
+
+    .stat-label {
+      font: 700 0.78rem var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--c, var(--ocean));
+    }
+
+    .stat-value {
+      font: 800 1.65rem/1.2 var(--display);
+      margin: 0.35rem 0;
+      color: var(--ink);
+    }
+
+    .stat-desc {
+      font-size: 0.9rem;
+      color: var(--soft);
+    }
+
+    .pipeline-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: clamp(1.35rem, 3vw, 2rem);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.95rem;
+      margin-top: 1rem;
+    }
+
+    .flow-step {
+      background: var(--raised);
+      border: 1.5px solid var(--line);
+      border-top: 4px solid var(--c, var(--ocean));
+      border-radius: 20px;
+      padding: 1.15rem;
+    }
+
+    .flow-step strong {
+      display: block;
+      font: 800 0.98rem var(--display);
+      color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+
+    .flow-step p {
+      font-size: 0.9rem;
+      margin-bottom: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-card {
+      background: linear-gradient(165deg, var(--card) 60%, color-mix(in srgb, var(--c, var(--emerald)) 12%, var(--card)));
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 1.45rem;
+      box-shadow: var(--shadow);
+    }
+
+    .info-card h3 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* ===== Callout Banner ===== */
+    .callout {
+      border-left: 5px solid var(--emerald);
+      background: var(--tint-emerald);
+      padding: 1.1rem 1.35rem;
+      border-radius: 18px;
+      margin: 1.25rem 0 0;
+    }
+
+    .callout.ocean {
+      border-left-color: var(--ocean);
+      background: var(--tint-ocean);
+    }
+
+    .callout strong {
+      display: block;
+      font-family: var(--display);
+      color: var(--ink);
+      margin-bottom: 0.25rem;
+    }
+
+    .callout p {
+      color: var(--ink);
+      opacity: 0.9;
+      margin-bottom: 0;
+      font-size: 0.95rem;
+    }
+
+    /* ===== Controls Bar & Filter Pills ===== */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+      background: var(--card);
+      padding: 0.9rem 1.1rem;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+      min-height: 44px;
+      padding: 0.55rem 1.1rem;
+      border-radius: 99px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font: 500 0.92rem var(--body);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--ocean);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-pill {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--soft);
+      font: 700 0.82rem var(--body);
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--ocean);
+      color: var(--ink);
+    }
+
+    .filter-pill.active {
+      background: var(--ocean);
+      color: #ffffff;
+      border-color: var(--ocean);
+    }
+
+    html.night .filter-pill.active {
+      color: #06131f;
+    }
+
+    .folder-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .match-count {
+      font: 600 0.86rem var(--mono);
+      color: var(--soft);
+    }
+
+    /* ===== Folder Accordions & Tables ===== */
+    .folder-block {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .folder-header {
+      padding: 1rem 1.35rem;
+      background: var(--raised);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+
+    .folder-header:hover {
+      background: color-mix(in srgb, var(--ocean) 12%, var(--raised));
+    }
+
+    .folder-title {
+      font: 700 1rem var(--mono);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .folder-meta {
+      font-size: 0.85rem;
+      color: var(--soft);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+      min-width: 660px;
+    }
+
+    th {
+      padding: 0.75rem 1.15rem;
+      font: 800 0.78rem var(--display);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--soft);
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+    }
+
+    td {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      color: var(--soft);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ===== Status Badges ===== */
+    .tag {
+      display: inline-block;
+      padding: 0.22rem 0.72rem;
+      border-radius: 999px;
+      font: 700 0.75rem var(--mono);
+      white-space: nowrap;
+    }
+
+    .tag-github { background: var(--tint-emerald); color: var(--emerald); }
+    .tag-ignore { background: var(--tint-amber); color: var(--amber); }
+    .tag-delete { background: var(--tint-rose); color: var(--rose); }
+    .tag-live   { background: var(--tint-ocean); color: var(--ocean); }
+    .tag-hf     { background: var(--tint-cobalt); color: var(--cobalt); }
+
+    /* ===== Code Blocks ===== */
+    .code-shell {
+      background: var(--code-bg);
+      border: 1px solid #213a57;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 0.85rem;
+    }
+
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 1rem;
+      background: #11243d;
+      font: 600 0.78rem var(--mono);
+      color: #94b3cf;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: none;
+      padding: 0.28rem 0.8rem;
+      border-radius: 99px;
+      font: 700 0.76rem var(--body);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: var(--emerald);
+      color: #06131f;
+    }
+
+    pre {
+      padding: 1.1rem 1.25rem;
+      font: 400 0.86rem/1.6 var(--mono);
+      color: var(--code-ink);
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    /* ===== Bottom Navigation ===== */
+    .tab-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== Mobile Bottom Dock ===== */
+    .dock {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .nav-status {
+        display: none;
+      }
+
+      .tabs {
+        position: static;
+        margin-top: -22px;
+      }
+
+      .dock {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        position: fixed;
+        z-index: 50;
+        left: 0;
+        right: 0;
+        margin-inline: auto;
+        bottom: var(--dock-bottom);
+        width: min(460px, calc(100% - 1rem));
+        height: var(--dock-height);
+        padding: 0 6px;
+        background: color-mix(in srgb, var(--card) 95%, transparent);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        box-shadow: var(--shadow);
+      }
+
+      .dock button {
+        border: 0;
+        background: none;
+        color: var(--soft);
+        font: 700 0.76rem var(--body);
+        padding: 0.4rem 0.6rem;
+        border-radius: 99px;
+        cursor: pointer;
+      }
+
+      .dock button.active {
+        background: var(--ocean);
+        color: #fff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Pill Top Navbar -->
+  <div class="top" id="topNav">
+    <a class="brand" href="#top" onclick="switchTabByIndex(0); return false;">
+      <span class="mark">NLP</span>
+      <span>Repo Architecture</span>
+    </a>
+    <span class="nav-status" id="activeTabLabel">Tab 1 / 5 • Architecture &amp; Pipeline</span>
+    <div class="tools">
+      <button class="btn ghost" id="toggleAllBtn" type="button" onclick="toggleShowAll()">Show All</button>
+      <button class="btn ghost" id="themeToggle" type="button" onclick="toggleTheme()">🌙 Dark Mode</button>
+    </div>
+    <div class="progress" id="progressBar"></div>
+  </div>
+
+  <!-- Mobile Bottom Dock -->
+  <nav class="dock" aria-label="Mobile quick tabs">
+    <button type="button" class="active" data-dock="0" onclick="switchTabByIndex(0)">1. Flow</button>
+    <button type="button" data-dock="1" onclick="switchTabByIndex(1)">2. Files (43)</button>
+    <button type="button" data-dock="2" onclick="switchTabByIndex(2)">3. Duplicates</button>
+    <button type="button" data-dock="3" onclick="switchTabByIndex(3)">4. Drive</button>
+    <button type="button" data-dock="4" onclick="switchTabByIndex(4)">5. Git Rules</button>
+  </nav>
+
+  <!-- Hero Header -->
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div class="badge-top"><i></i> Complete Project Reference</div>
+      <h1><em>RNN vs BiLSTM</em> Tweet Sentiment — File &amp; Folder Guide</h1>
+      <p class="subtitle">
+        A complete inventory of every folder, artifact, duplicate, Google Drive item, Colab runtime file, GitHub repository file, and Hugging Face mirror across your project.
+      </p>
+    </div>
+  </header>
+
+  <div class="wrap" style="padding-top: 0;">
+
+    <!-- Sticky Pill Tab Bar -->
+    <nav class="tabs" role="tablist" aria-label="Project guide sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('overview', this, 0)">1. Architecture &amp; Pipeline</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('local', this, 1)">2. Local VS Code &amp; GitHub Map (43 Files)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('duplicates', this, 2)">3. Duplicate Files Audit</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('drive', this, 3)">4. Google Drive &amp; Colab Runtime</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('gitignore', this, 4)">5. Git Rules &amp; .gitignore</button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: OVERVIEW                                           -->
+    <!-- ========================================================= -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="stats-grid">
+        <div class="stat-card" style="--c: var(--ocean)">
+          <div class="stat-label">Local Workspace</div>
+          <div class="stat-value">7 Folders · 43 Files</div>
+          <div class="stat-desc">Full source, models, dataset, plots &amp; web app</div>
+        </div>
+        <div class="stat-card" style="--c: var(--emerald)">
+          <div class="stat-label">Live Web Inference</div>
+          <div class="stat-value">TensorFlow.js</div>
+          <div class="stat-desc">Runs in-browser via <code>site/model.json</code> &amp; <code>infer.js</code></div>
+        </div>
+        <div class="stat-card" style="--c: var(--cyan)">
+          <div class="stat-label">Model Checkpoints</div>
+          <div class="stat-value">71.9 MB (3 Models)</div>
+          <div class="stat-desc">BiLSTM (25.3 MB), LSTM (23.8 MB), RNN (22.8 MB)</div>
+        </div>
+        <div class="stat-card" style="--c: var(--cobalt)">
+          <div class="stat-label">Hosting Stack</div>
+          <div class="stat-value">Vercel + HF</div>
+          <div class="stat-desc">GitHub auto-deploys to Vercel; mirrored on Hugging Face</div>
+        </div>
+      </div>
+
+      <div class="pipeline-card">
+        <h2>How Your 4 Environments Connect</h2>
+        <div class="flow-grid">
+          <div class="flow-step" style="--c: var(--ocean)">
+            <strong>1. Google Colab + Drive (Training)</strong>
+            <p>Reads <code>data/Tweets.csv</code>, downloads 200d GloVe embeddings temporarily, trains SimpleRNN, LSTM, and BiLSTM, and saves outputs on Dec 5.</p>
+          </div>
+          <div class="flow-step" style="--c: var(--emerald)">
+            <strong>2. Local VS Code (Master Copy)</strong>
+            <p>Holds all 43 files across 7 folders. Keeps heavy duplicate <code>.keras</code> / <code>.h5</code> checkpoints locally while tracking clean code &amp; web assets.</p>
+          </div>
+          <div class="flow-step" style="--c: var(--cyan)">
+            <strong>3. GitHub + Vercel (Live Web App)</strong>
+            <p>Serves <code>site/</code> on <code>rnn-vs-bilstm-tweet-sentiment.vercel.app</code> for live browser sentiment inference and direct <code>.keras</code> downloads.</p>
+          </div>
+          <div class="flow-step" style="--c: var(--cobalt)">
+            <strong>4. Hugging Face (Model Mirror)</strong>
+            <p><code>asadalisajjad/rnn-vs-bilstm-tweet-sentiment-weights</code> mirrors the 3 <code>.keras</code> files for ML portfolio visibility and model versioning.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="info-card" style="--c: var(--emerald)">
+          <h3>Key Takeaway: Why <code>site/</code> Works Without Python</h3>
+          <ul>
+            <li><strong>Live Browser Prediction:</strong> Uses <code>site/model.json</code>, <code>site/infer.js</code>, and <code>site/results.json</code> directly inside the user's browser via TensorFlow.js.</li>
+            <li><strong>Download Buttons:</strong> The <em>Reproducibility &amp; Downloads</em> cards at the bottom of your webpage point to <code>site/downloads/*.keras</code>.</li>
+            <li><strong>Parity Check:</strong> <code>site/parity.json</code> verifies that browser JS predictions match Python Keras predictions within <code>5.65e-7</code>.</li>
+          </ul>
+        </div>
+        <div class="info-card" style="--c: var(--ocean)">
+          <h3>Key Takeaway: What Should Be on GitHub</h3>
+          <ul>
+            <li><strong>Already on GitHub:</strong> <code>site/</code> (including <code>site/downloads/*.keras</code>), <code>.gitignore</code>, <code>README.md</code>, and <code>requirements.txt</code>.</li>
+            <li><strong>Safe to Add to GitHub:</strong> <code>notebooks/</code>, <code>reports/</code>, and lightweight JSON/CSV/PNG files in <code>training_artifacts/</code>.</li>
+            <li><strong>Keep Ignored Locally:</strong> <code>data/Tweets.csv</code>, <code>training_artifacts/*.keras</code>, <code>training_artifacts/*.weights.h5</code>, and <code>gt.js</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Added Deep-Dive Knowledge Card: Architecture & Numerical Parity -->
+      <div class="pipeline-card">
+        <h2>Model Architecture &amp; Browser Parity Breakdown</h2>
+        <p>Understanding why the three models differ in file size, inference behavior, and why numerical parity (<code>5.65e-7</code>) is critical for browser deployment:</p>
+        <div class="table-wrap" style="margin-top: 0.75rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Model Architecture</th>
+                <th>Artifact Size</th>
+                <th>Internal Gates &amp; Direction</th>
+                <th>Why Size &amp; Accuracy Differ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>SimpleRNN</strong> (Baseline)</td>
+                <td><code>22.8 MB</code></td>
+                <td>1 hidden state matrix; reads left-to-right only</td>
+                <td>Smallest parameter count; struggles with long-distance negations like <em>"not as bad as expected"</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>LSTM</strong> (Unidirectional)</td>
+                <td><code>23.8 MB</code></td>
+                <td>3 gates (Input, Forget, Output) + Cell state; left-to-right</td>
+                <td>Adds ~1 MB of gate weights over SimpleRNN, preventing vanishing gradients across 55-token tweets.</td>
+              </tr>
+              <tr>
+                <td><strong>BiLSTM</strong> (Winning Model)</td>
+                <td><code>25.3 MB</code></td>
+                <td>Forward LSTM + Backward LSTM concatenated (<code>192</code> units)</td>
+                <td>Reads future &amp; past context simultaneously; highest Macro-F1 and best handling of sarcastic/mixed tweets.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout ocean">
+          <strong>Why <code>5.65e-7</code> Parity Matters in <code>site/parity.json</code>:</strong>
+          <p><code>5.65e-7</code> equals <code>0.000000565</code>—standard 32-bit floating-point rounding between Python CPU/GPU and browser WebGL/WASM shaders. Achieving sub-millionth parity proves that <code>site/infer.js</code> replicates your Python regex cleaning, contraction expansion, vocabulary lookup, and left-padding (<code>maxlen=55</code>) with 100% fidelity.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: LOCAL VS CODE & GITHUB MAP                         -->
+    <!-- ========================================================= -->
+    <section id="tab-local" class="tab-panel">
+      <div class="controls">
+        <input type="text" id="fileSearch" class="search-input" placeholder="Search file name, folder, or purpose (e.g. model.json, parity, BiLSTM, csv)..." oninput="filterFiles()" />
+        <div class="filter-group">
+          <button class="filter-pill active" onclick="setStatusFilter('all', this)">All Files (43)</button>
+          <button class="filter-pill" onclick="setStatusFilter('live', this)">Live Web (site/)</button>
+          <button class="filter-pill" onclick="setStatusFilter('github', this)">Push to GitHub</button>
+          <button class="filter-pill" onclick="setStatusFilter('ignore', this)">Git Ignored (Local Only)</button>
+        </div>
+      </div>
+
+      <div class="folder-actions">
+        <span class="match-count" id="matchCount">Showing 43 of 43 files across 7 folders</span>
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="btn ghost" onclick="setAllFolders(false)">Expand All Folders</button>
+          <button type="button" class="btn ghost" onclick="setAllFolders(true)">Collapse All</button>
+        </div>
+      </div>
+
+      <div id="foldersContainer"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: DUPLICATE FILES AUDIT                              -->
+    <!-- ========================================================= -->
+    <section id="tab-duplicates" class="tab-panel">
+      <div class="pipeline-card">
+        <h2>Duplicate &amp; Redundant Files Across Your Project</h2>
+        <p style="margin-bottom: 1rem;">
+          Several artifacts exist in two places because your pipeline exports both a Python training archive (<code>training_artifacts/</code> &amp; <code>reports/</code>) and a standalone web deployment bundle (<code>site/</code>).
+        </p>
+
+        <div class="grid-2" style="margin-bottom: 0;">
+          <div class="info-card" style="--c: var(--amber)">
+            <h3>1. Full Keras Models (.keras) <span class="tag tag-ignore">~72 MB Duplicated</span></h3>
+            <ul>
+              <li><strong>Copy A (Live Web):</strong> <code>site/downloads/bilstm.keras</code>, <code>lstm.keras</code>, <code>rnn.keras</code> — Used by the download buttons on your live Vercel website (and already pushed to GitHub).</li>
+              <li><strong>Copy B (Local Archive):</strong> <code>training_artifacts/best_BiLSTM.keras</code>, <code>best_LSTM.keras</code>, <code>best_SimpleRNN.keras</code> — Identical saved models from training.</li>
+              <li><strong>Action:</strong> Keep Copy B ignored in <code>.gitignore</code> so you don't upload the same 72 MB twice to GitHub.</li>
+            </ul>
+          </div>
+
+          <div class="info-card" style="--c: var(--amber)">
+            <h3>2. Weights-Only vs Full Models <span class="tag tag-ignore">Redundant Checkpoints</span></h3>
+            <ul>
+              <li><strong>Files:</strong> <code>training_artifacts/best_weights_BiLSTM.weights.h5</code>, <code>best_weights_LSTM.weights.h5</code>, <code>best_weights_SimpleRNN.weights.h5</code>.</li>
+              <li><strong>Purpose:</strong> Raw layer weights saved by Keras <code>ModelCheckpoint</code> during training before exporting full <code>.keras</code> files.</li>
+              <li><strong>Action:</strong> Keep locally for reference, but ignore in GitHub since full <code>.keras</code> models already include both architecture and weights.</li>
+            </ul>
+          </div>
+
+          <div class="info-card" style="--c: var(--emerald)">
+            <h3>3. Test Results &amp; Error Analysis <span class="tag tag-github">Lightweight</span></h3>
+            <ul>
+              <li><strong>Duplicate Pair 1:</strong> <code>reports/test_results.csv</code> &amp; <code>training_artifacts/test_results.csv</code> (plus JSON version in <code>site/results.json</code> and <code>site/downloads/results.json</code>).</li>
+              <li><strong>Duplicate Pair 2:</strong> <code>reports/error_analysis_misclassified.csv</code> &amp; <code>training_artifacts/error_analysis_misclassified.csv</code>.</li>
+              <li><strong>Action:</strong> Both are tiny text files (a few KB), so keeping them in both folders is completely fine.</li>
+            </ul>
+          </div>
+
+          <div class="info-card" style="--c: var(--rose)">
+            <h3>4. Old Dec 2 Google Drive Run <span class="tag tag-delete">Obsolete in Drive</span></h3>
+            <ul>
+              <li><strong>Files in Drive:</strong> <code>training.ipynb</code> (Dec 2) and <code>organized_outputs/</code> (Dec 2).</li>
+              <li><strong>Purpose:</strong> Leftover files from an earlier prototype run three days before your final Dec 5 run.</li>
+              <li><strong>Action:</strong> Not present in your local VS Code folder; safe to delete from Google Drive anytime.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Why Your 3-Tier Storage Strategy (GitHub + Vercel + Hugging Face) Works So Well:</strong>
+          <p>GitHub warns on files over <strong>50 MB</strong> and hard-blocks files over <strong>100 MB</strong>. Since each <code>.keras</code> file is ~23–25 MB (71.9 MB combined), keeping only one copy in <code>site/downloads/</code> stays safely under GitHub limits while serving instant downloads on Vercel—and mirroring them on Hugging Face gives you proper model cards, download counters, and ML hub discoverability.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: GOOGLE DRIVE & COLAB RUNTIME                       -->
+    <!-- ========================================================= -->
+    <section id="tab-drive" class="tab-panel">
+      <div class="grid-2">
+        <div class="info-card" style="--c: var(--emerald)">
+          <h3>Google Drive Folder (Dec 5 Final Run) <span class="tag tag-github">Permanent Storage</span></h3>
+          <p style="margin-bottom: 0.75rem;">Path: <code>MyDrive/Colab Notebooks/rnn-vs-bilstm-tweet-sentiment/</code></p>
+          <ul>
+            <li><code>data/</code> (Dec 1) — Contains <code>Tweets.csv</code> (14,640 airline tweets).</li>
+            <li><code>rnn-vs-bilstm-tweet-sentiment.ipynb</code> (Dec 5) — Main training &amp; export notebook.</li>
+            <li><code>training_artifacts/</code> (Dec 5) — Saved <code>.keras</code> models, <code>.weights.h5</code>, <code>vocab.json</code>, <code>config.json</code>.</li>
+            <li><code>reports/</code> (Dec 5) — Evaluation metrics CSVs and training/confusion plots.</li>
+            <li><code>website_bundle/</code> (Dec 5) — Unpacked web files (renamed to <code>site/</code> in VS Code).</li>
+            <li><code>airline_sentiment_website.zip</code> (Dec 5, 80.4 MB) — Zipped archive of the web bundle.</li>
+          </ul>
+        </div>
+
+        <div class="info-card" style="--c: var(--ocean)">
+          <h3>Google Drive Older Run (Dec 2) <span class="tag tag-delete">Not Used</span></h3>
+          <p style="margin-bottom: 0.65rem;">Belongs to an earlier draft run before final restructuring:</p>
+          <ul>
+            <li><code>training.ipynb</code> (Dec 2, 372 KB) — Earlier draft notebook.</li>
+            <li><code>organized_outputs/</code> (Dec 2) — Outputs generated by the Dec 2 draft notebook.</li>
+          </ul>
+          <hr style="border: 0; border-top: 1px solid var(--line); margin: 1rem 0;" />
+          <h3>Colab Temporary Runtime (<code>/content/</code>) <span class="tag tag-ignore">Auto-Deleted</span></h3>
+          <p style="margin-bottom: 0.65rem;">Existed only while Colab VM was active:</p>
+          <ul>
+            <li><code>/content/glove.twitter.27B.zip</code> — Downloaded from Hugging Face &amp; deleted right after unzipping.</li>
+            <li><code>/content/glove.twitter.27B.200d.txt</code> — Pretrained 200d GloVe vectors used to build the embedding matrix.</li>
+            <li><code>/content/airline_sentiment_improved.txt</code> — Temporary parsed script text from Cell 1.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Added Practical Sync Workflow -->
+      <div class="pipeline-card">
+        <h2>How Updates Flow: Colab → VS Code → GitHub → Vercel</h2>
+        <div class="flow-grid">
+          <div class="flow-step" style="--c: var(--ocean)">
+            <strong>Step 1: Re-Train in Colab</strong>
+            <p>Colab saves fresh outputs into <code>Drive/.../website_bundle/</code>, <code>reports/</code>, and <code>training_artifacts/</code>.</p>
+          </div>
+          <div class="flow-step" style="--c: var(--emerald)">
+            <strong>Step 2: Sync to Local Folders</strong>
+            <p>Copy updated <code>website_bundle/</code> contents into local <code>site/</code>, and sync <code>reports/</code> &amp; JSON/CSV artifacts.</p>
+          </div>
+          <div class="flow-step" style="--c: var(--cyan)">
+            <strong>Step 3: Push Clean Diff to GitHub</strong>
+            <p><code>.gitignore</code> automatically filters out duplicate <code>training_artifacts/*.keras</code> and <code>data/Tweets.csv</code>.</p>
+          </div>
+          <div class="flow-step" style="--c: var(--cobalt)">
+            <strong>Step 4: Zero-Config Vercel Deploy</strong>
+            <p>Vercel detects the commit and publishes <code>site/</code> as static assets in ~15 seconds—no Python build step required.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: GITIGNORE & GIT RULES                              -->
+    <!-- ========================================================= -->
+    <section id="tab-gitignore" class="tab-panel">
+      <div class="pipeline-card">
+        <h2>Why <code>site/downloads/*.keras</code> Stays in GitHub</h2>
+        <p>
+          Because you already pushed commit <code>789b590</code> containing <code>site/downloads/*.keras</code> (71.9 MB total), those files are stored inside Git's permanent commit history and actively power the download buttons on your live Vercel website. Adding <code>training_artifacts/*.keras</code> to <code>.gitignore</code> prevents duplicate checkpoints from being pushed while keeping your live site intact.
+        </p>
+
+        <h3>Recommended <code>.gitignore</code> File</h3>
+        <div class="code-shell">
+          <div class="code-bar">
+            <span>.gitignore</span>
+            <button type="button" class="copy-btn" onclick="copyBlock('gitignoreCode', this)">Copy .gitignore</button>
+          </div>
+<pre id="gitignoreCode"># Ignore heavy duplicate Keras checkpoints &amp; raw weights in training_artifacts
+# (Live web models are already tracked in site/downloads/ and mirrored on Hugging Face)
+training_artifacts/*.keras
+training_artifacts/*.h5
+training_artifacts/*.weights.h5
+
+# Dataset, local helper scripts &amp; archives
+data/
+gt.js
+*.zip
+
+# Python / Jupyter / OS / Env
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.env
+.DS_Store</pre>
+        </div>
+
+        <h3 style="margin-top: 1.5rem;">Handy Git Verification Commands (Safe &amp; Read-Only)</h3>
+        <p>Run these in your VS Code terminal anytime to confirm which files are tracked vs. ignored before pushing:</p>
+        <div class="code-shell">
+          <div class="code-bar">
+            <span>terminal — bash / powershell</span>
+            <button type="button" class="copy-btn" onclick="copyBlock('gitCmds', this)">Copy Commands</button>
+          </div>
+<pre id="gitCmds"># 1. Verify which local files are currently ignored by .gitignore
+git status --ignored
+
+# 2. Confirm live downloadable models in site/downloads/ are still tracked
+git ls-files site/downloads/
+
+# 3. Check total repository object size on disk
+git count-objects -vH</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Prev / Next Tab Navigation -->
+    <div class="tab-footer-nav" id="bottomNav">
+      <button type="button" class="btn ghost" id="prevTabBtn" onclick="stepTab(-1)">← Previous Tab</button>
+      <button type="button" class="btn" id="nextTabBtn" onclick="stepTab(1)">Next Tab →</button>
+    </div>
+
+  </div>
+
+  <script>
+    const projectData = [
+      {
+        folder: "site/ (Root Web App Files)",
+        summary: "Core frontend & TensorFlow.js browser inference engine deployed live on Vercel",
+        files: [
+          { name: "site/index.html", type: "HTML UI", status: "live", github: "Tracked", purpose: "Main interactive webpage: Interactive Sentiment Studio, Architecture Explorer, Benchmarks table, Charts gallery, and Downloads section." },
+          { name: "site/infer.js", type: "JavaScript", status: "live", github: "Tracked", purpose: "Client-side preprocessing (cleaning, tokenization) and TensorFlow.js inference runner for BiLSTM, LSTM, and SimpleRNN." },
+          { name: "site/model.json", type: "TF.js Model", status: "live", github: "Tracked", purpose: "Converted TensorFlow.js model topology/weights loaded in browser so users can run real-time sentiment predictions without a backend server." },
+          { name: "site/results.json", type: "JSON Data", status: "live", github: "Tracked", purpose: "Feeds the Held-Out Test Set Benchmarks table (Accuracy, Macro-F1, Precision, Recall) on the webpage." },
+          { name: "site/parity.json", type: "JSON Data", status: "live", github: "Tracked", purpose: "Stores numerical parity verification (5.65e-7 max diff) between Python Keras and browser TensorFlow.js outputs." }
+        ]
+      },
+      {
+        folder: "site/downloads/",
+        summary: "Downloadable artifacts linked in the 'Reproducibility & Downloads' cards on your live site",
+        files: [
+          { name: "site/downloads/bilstm.keras", type: "Keras Model (25.3 MB)", status: "live", github: "Tracked", purpose: "Full trained Bidirectional LSTM model downloadable by website visitors (also mirrored on Hugging Face)." },
+          { name: "site/downloads/lstm.keras", type: "Keras Model (23.8 MB)", status: "live", github: "Tracked", purpose: "Full trained unidirectional LSTM model downloadable by website visitors (also mirrored on Hugging Face)." },
+          { name: "site/downloads/rnn.keras", type: "Keras Model (22.8 MB)", status: "live", github: "Tracked", purpose: "Full trained SimpleRNN baseline model downloadable by website visitors (also mirrored on Hugging Face)." },
+          { name: "site/downloads/results.json", type: "JSON Metrics", status: "live", github: "Tracked", purpose: "Downloadable JSON evaluation metrics file linked on the live site." }
+        ]
+      },
+      {
+        folder: "site/plots/",
+        summary: "9 individual model visualizations rendered inside the 'Confusion Matrices & Learning Curves' grid",
+        files: [
+          { name: "site/plots/cm_BiLSTM.png", type: "PNG Chart", status: "live", github: "Tracked", purpose: "Normalized/raw confusion matrix for BiLSTM on the held-out test set." },
+          { name: "site/plots/cm_LSTM.png", type: "PNG Chart", status: "live", github: "Tracked", purpose: "Confusion matrix for LSTM on the held-out test set." },
+          { name: "site/plots/cm_SimpleRNN.png", type: "PNG Chart", status: "live", github: "Tracked", purpose: "Confusion matrix for SimpleRNN on the held-out test set." },
+          { name: "site/plots/accuracy_BiLSTM.png", type: "PNG Chart", status: "live", github: "Tracked", purpose: "Training vs validation accuracy curve across epochs for BiLSTM." },
+          { name: "site/plots/accuracy_LSTM.png", type: "PNG Chart", status: "live", github: "Tracked", purpose: "Training vs validation accuracy curve across epochs for LSTM." },
+          { name: "site/plots/accuracy_SimpleRNN.png", type: "PNG Chart", status: "live", github: "Tracked", purpose: "Training vs validation accuracy curve across epochs for SimpleRNN." },
+          { name: "site/plots/loss_BiLSTM.png", type: "PNG Chart", status: "live", github: "Tracked", purpose: "Training vs validation categorical cross-entropy loss curve for BiLSTM." },
+          { name: "site/plots/loss_LSTM.png", type: "PNG Chart", status: "live", github: "Tracked", purpose: "Training vs validation loss curve for LSTM." },
+          { name: "site/plots/loss_SimpleRNN.png", type: "PNG Chart", status: "live", github: "Tracked", purpose: "Training vs validation loss curve for SimpleRNN." }
+        ]
+      },
+      {
+        folder: "notebooks/",
+        summary: "Core Google Colab notebook containing the full end-to-end ML pipeline",
+        files: [
+          { name: "notebooks/rnn-vs-bilstm-tweet-sentiment.ipynb", type: "Jupyter Notebook", status: "github", github: "Push to GitHub", purpose: "Complete Python code for tweet cleaning, GloVe 200d embedding matrix creation, training 3 models, evaluation, and exporting web assets." }
+        ]
+      },
+      {
+        folder: "reports/",
+        summary: "Publication-ready evaluation summaries, error analysis, and multi-model comparison plots",
+        files: [
+          { name: "reports/test_results.csv", type: "CSV Table", status: "github", github: "Push to GitHub", purpose: "Tabular summary comparing test loss, accuracy, macro-F1, and per-class scores across all 3 models." },
+          { name: "reports/full_evaluation_report.json", type: "JSON Report", status: "github", github: "Push to GitHub", purpose: "Detailed machine-readable evaluation report with classification metrics and metadata." },
+          { name: "reports/error_analysis_misclassified.csv", type: "CSV Log", status: "github", github: "Push to GitHub", purpose: "List of test tweets misclassified by the models along with true vs predicted labels and confidence scores." },
+          { name: "reports/summary_confusion_matrices.png", type: "PNG Chart", status: "github", github: "Push to GitHub", purpose: "Side-by-side comparison figure of confusion matrices for SimpleRNN, LSTM, and BiLSTM." },
+          { name: "reports/summary_per_class_f1.png", type: "PNG Chart", status: "github", github: "Push to GitHub", purpose: "Bar chart comparing Negative, Neutral, and Positive F1 scores across all 3 architectures." },
+          { name: "reports/summary_training_curves.png", type: "PNG Chart", status: "github", github: "Push to GitHub", purpose: "Combined multi-panel chart comparing loss, accuracy, and macro-F1 learning curves." }
+        ]
+      },
+      {
+        folder: "training_artifacts/",
+        summary: "Raw training checkpoints, tokenizer vocabulary, configs, and training logs",
+        files: [
+          { name: "training_artifacts/vocab.json", type: "JSON Vocab", status: "github", github: "Push to GitHub", purpose: "Saved Keras Tokenizer word-to-index dictionary required to reproduce exact integer sequences." },
+          { name: "training_artifacts/config.json", type: "JSON Config", status: "github", github: "Push to GitHub", purpose: "Hyperparameters and preprocessing settings (max_words, max_len, filters, sentiment label mapping)." },
+          { name: "training_artifacts/training_histories.json", type: "JSON History", status: "github", github: "Push to GitHub", purpose: "Epoch-by-epoch training & validation metrics recorded during model.fit()." },
+          { name: "training_artifacts/test_results.csv", type: "CSV Table", status: "github", github: "Push to GitHub", purpose: "Duplicate copy of test_results.csv stored alongside raw training artifacts." },
+          { name: "training_artifacts/error_analysis_misclassified.csv", type: "CSV Log", status: "github", github: "Push to GitHub", purpose: "Duplicate copy of misclassified tweet predictions stored with training outputs." },
+          { name: "training_artifacts/training_curves.png", type: "PNG Chart", status: "github", github: "Push to GitHub", purpose: "Training curves plot generated right after training finishes." },
+          { name: "training_artifacts/winner_confusion_matrix.png", type: "PNG Chart", status: "github", github: "Push to GitHub", purpose: "High-resolution confusion matrix specifically for the winning model (BiLSTM)." },
+          { name: "training_artifacts/best_BiLSTM.keras", type: "Keras Binary", status: "ignore", github: "Ignored (Duplicate)", purpose: "Duplicate of site/downloads/bilstm.keras. Keep locally; ignore in GitHub." },
+          { name: "training_artifacts/best_LSTM.keras", type: "Keras Binary", status: "ignore", github: "Ignored (Duplicate)", purpose: "Duplicate of site/downloads/lstm.keras. Keep locally; ignore in GitHub." },
+          { name: "training_artifacts/best_SimpleRNN.keras", type: "Keras Binary", status: "ignore", github: "Ignored (Duplicate)", purpose: "Duplicate of site/downloads/rnn.keras. Keep locally; ignore in GitHub." },
+          { name: "training_artifacts/best_weights_BiLSTM.weights.h5", type: "HDF5 Weights", status: "ignore", github: "Ignored (Weights)", purpose: "Weights-only checkpoint for BiLSTM. Redundant with full .keras model." },
+          { name: "training_artifacts/best_weights_LSTM.weights.h5", type: "HDF5 Weights", status: "ignore", github: "Ignored (Weights)", purpose: "Weights-only checkpoint for LSTM. Redundant with full .keras model." },
+          { name: "training_artifacts/best_weights_SimpleRNN.weights.h5", type: "HDF5 Weights", status: "ignore", github: "Ignored (Weights)", purpose: "Weights-only checkpoint for SimpleRNN. Redundant with full .keras model." }
+        ]
+      },
+      {
+        folder: "data/ & Root Files",
+        summary: "Raw Kaggle dataset and project root configuration/documentation files",
+        files: [
+          { name: "README.md", type: "Markdown", status: "github", github: "Tracked", purpose: "Main GitHub repository landing page explaining project overview, architecture, metrics, and live demo link." },
+          { name: "requirements.txt", type: "Python Deps", status: "github", github: "Tracked", purpose: "Lists required Python libraries (TensorFlow, pandas, numpy, scikit-learn, matplotlib, etc.)." },
+          { name: ".gitignore", type: "Git Config", status: "github", github: "Tracked", purpose: "Controls which local files/folders Git ignores when pushing to GitHub." },
+          { name: "data/Tweets.csv", type: "CSV Dataset", status: "ignore", github: "Ignored (Dataset)", purpose: "Raw Twitter US Airline Sentiment dataset (14,640 rows). Kept locally; link Kaggle source in README." },
+          { name: "gt.js", type: "Node Script", status: "ignore", github: "Ignored (Local Tool)", purpose: "Local directory tree generator script used to auto-generate STRUCTURE.md." }
+        ]
+      }
+    ];
+
+    const tabIds = ['overview', 'local', 'duplicates', 'drive', 'gitignore'];
+    const tabLabels = [
+      'Tab 1 / 5 • Architecture & Pipeline',
+      'Tab 2 / 5 • Local & GitHub Map (43 Files)',
+      'Tab 3 / 5 • Duplicate Files Audit',
+      'Tab 4 / 5 • Google Drive & Colab Runtime',
+      'Tab 5 / 5 • Git Rules & .gitignore'
+    ];
+    let currentTabIdx = 0;
+    let showingAll = false;
+    let currentFilter = "all";
+
+    function renderFolders() {
+      const container = document.getElementById("foldersContainer");
+      const query = document.getElementById("fileSearch").value.toLowerCase().trim();
+      container.innerHTML = "";
+
+      let shownFiles = 0;
+      let shownFolders = 0;
+
+      projectData.forEach((group) => {
+        const filteredFiles = group.files.filter((f) => {
+          const matchesStatus = currentFilter === "all" || f.status === currentFilter;
+          const matchesQuery =
+            !query ||
+            f.name.toLowerCase().includes(query) ||
+            f.purpose.toLowerCase().includes(query) ||
+            f.type.toLowerCase().includes(query) ||
+            group.folder.toLowerCase().includes(query);
+          return matchesStatus && matchesQuery;
+        });
+
+        if (filteredFiles.length === 0) return;
+        shownFolders++;
+        shownFiles += filteredFiles.length;
+
+        const block = document.createElement("div");
+        block.className = "folder-block";
+
+        const rowsHtml = filteredFiles
+          .map((f) => {
+            let badgeClass = "tag-github";
+            if (f.status === "live") badgeClass = "tag-live";
+            if (f.status === "ignore") badgeClass = "tag-ignore";
+
+            return `
+              <tr>
+                <td><code>${f.name}</code></td>
+                <td>${f.type}</td>
+                <td><span class="tag ${badgeClass}">${f.github}</span></td>
+                <td>${f.purpose}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        block.innerHTML = `
+          <div class="folder-header" onclick="toggleFolder(this)">
+            <div class="folder-title">📁 ${group.folder}</div>
+            <div class="folder-meta">${group.summary} • <strong>${filteredFiles.length}</strong> file(s)</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 28%;">File Path</th>
+                  <th style="width: 15%;">Type / Size</th>
+                  <th style="width: 15%;">Git Status</th>
+                  <th style="width: 42%;">Purpose &amp; Role</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+        container.appendChild(block);
+      });
+
+      document.getElementById("matchCount").textContent =
+        `Showing ${shownFiles} of 43 files across ${shownFolders} folder(s)`;
+    }
+
+    function toggleFolder(headerEl) {
+      headerEl.nextElementSibling.classList.toggle("hidden");
+    }
+
+    function setAllFolders(collapse) {
+      document.querySelectorAll("#foldersContainer .table-wrap").forEach((wrap) => {
+        wrap.classList.toggle("hidden", collapse);
+      });
+    }
+
+    function setStatusFilter(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderFolders();
+    }
+
+    function filterFiles() {
+      renderFolders();
+    }
+
+    function switchTab(tabId, btn, idx = tabIds.indexOf(tabId)) {
+      if (showingAll) {
+        showingAll = false;
+        document.getElementById("toggleAllBtn").textContent = "Show All";
+        document.getElementById("bottomNav").style.display = "flex";
+      }
+      currentTabIdx = idx;
+
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      document.querySelectorAll(".dock button").forEach((d) => d.classList.remove("active"));
+
+      document.getElementById("tab-" + tabId).classList.add("active");
+      if (btn) {
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+      } else {
+        const targetBtn = document.querySelectorAll(".tab-btn")[idx];
+        if (targetBtn) {
+          targetBtn.classList.add("active");
+          targetBtn.setAttribute("aria-selected", "true");
+        }
+      }
+
+      const dockBtn = document.querySelector(`.dock button[data-dock="${idx}"]`);
+      if (dockBtn) dockBtn.classList.add("active");
+
+      document.getElementById("activeTabLabel").textContent = tabLabels[idx];
+      document.getElementById("prevTabBtn").disabled = idx === 0;
+      document.getElementById("nextTabBtn").disabled = idx === tabIds.length - 1;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchTabByIndex(idx) {
+      if (idx < 0 || idx >= tabIds.length) return;
+      switchTab(tabIds[idx], null, idx);
+    }
+
+    function stepTab(delta) {
+      switchTabByIndex(currentTabIdx + delta);
+    }
+
+    function toggleShowAll() {
+      showingAll = !showingAll;
+      const toggleBtn = document.getElementById("toggleAllBtn");
+      const bottomNav = document.getElementById("bottomNav");
+
+      if (showingAll) {
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("active"));
+        toggleBtn.textContent = "Single Tab";
+        document.getElementById("activeTabLabel").textContent = "Showing All 5 Sections";
+        bottomNav.style.display = "none";
+      } else {
+        toggleBtn.textContent = "Show All";
+        bottomNav.style.display = "flex";
+        switchTabByIndex(currentTabIdx);
+      }
+    }
+
+    function toggleTheme() {
+      const isNight = document.documentElement.classList.toggle("night");
+      document.getElementById("themeToggle").textContent = isNight ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    function copyBlock(id, btn) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = orig), 1600);
+      });
+    }
+
+    // Floating navbar scroll progress & auto-hide
+    const topNav = document.getElementById("topNav");
+    const progressBar = document.getElementById("progressBar");
+    let lastScrollY = window.scrollY;
+
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      progressBar.style.transform = `scaleX(${ratio})`;
+
+      if (scrollTop > 160 && scrollTop > lastScrollY) {
+        topNav.classList.add("nav-hidden");
+      } else {
+        topNav.classList.remove("nav-hidden");
+      }
+      lastScrollY = scrollTop;
+    }, { passive: true });
+
+    document.getElementById("prevTabBtn").disabled = true;
+    renderFolders();
+  </script>
+</body>
+</html>
