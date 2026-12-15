@@ -8,10 +8,28 @@
 <meta name="description" content="Deep Learning semester project by Asad Ali Sajjad: SimpleRNN, LSTM and Bidirectional LSTM trained on 14,640 US airline tweets with GloVe Twitter 200d embeddings. Try all three models live in your browser, then read the report, slides and source code.">
 <meta name="author" content="Asad Ali Sajjad">
 <meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rnn-vs-bilstm-tweet-sentiment.vercel.app/">
+
+<!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Airline Tweet Sentiment Studio">
+<meta property="og:url" content="https://rnn-vs-bilstm-tweet-sentiment.vercel.app/">
 <meta property="og:title" content="Airline Tweet Sentiment Studio: SimpleRNN vs LSTM vs BiLSTM">
 <meta property="og:description" content="Three recurrent neural networks classify airline tweets as negative, neutral or positive, running entirely in your browser. BiLSTM leads with 0.7560 test Macro-F1.">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://rnn-vs-bilstm-tweet-sentiment.vercel.app/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Airline Tweet Sentiment Studio comparing SimpleRNN (0.7277), LSTM (0.7504), and BiLSTM (0.7560) test Macro-F1 scores">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://rnn-vs-bilstm-tweet-sentiment.vercel.app/">
+<meta name="twitter:title" content="Airline Tweet Sentiment Studio: SimpleRNN vs LSTM vs BiLSTM">
+<meta name="twitter:description" content="Three recurrent neural networks classify airline tweets as negative, neutral or positive, running entirely in your browser. BiLSTM leads with 0.7560 test Macro-F1.">
+<meta name="twitter:image" content="https://rnn-vs-bilstm-tweet-sentiment.vercel.app/og-image.png">
+<meta name="twitter:image:alt" content="Airline Tweet Sentiment Studio comparing SimpleRNN, LSTM, and BiLSTM models">
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1F3A'/%3E%3Cpath d='M12 38 52 18 40 50 32 40 22 44z' fill='%232DD4BF'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -385,7 +403,7 @@ details.faq p{padding:0 18px 16px;color:var(--muted);font-size:.93rem}
       <a href="#studio">Live demo</a><a href="#resources">Links</a><a href="#results">Results</a><a href="#architecture">Method</a><a href="#faq">FAQ</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn btn-sm hide-xs" href="https://github.com/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-sm hide-xs" href="https://github.com/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment" target="_blank" rel="noopener" data-link="github">GitHub</a>
       <button class="btn btn-sm" id="themeBtn" type="button" aria-label="Toggle light or dark theme">Theme</button>
       <button class="btn btn-sm burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">Menu</button>
     </div>
@@ -409,7 +427,7 @@ details.faq p{padding:0 18px 16px;color:var(--muted);font-size:.93rem}
         <div class="hero-cta">
           <a class="btn btn-primary" href="#studio">Try the live demo</a>
           <a class="btn" href="#resources">Jump to all links</a>
-          <a class="btn" href="docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf" target="_blank" rel="noopener">Read the report (PDF)</a>
+          <a class="btn" href="docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf" target="_blank" rel="noopener" data-link="report">Read the report (PDF)</a>
         </div>
         <div class="pills" style="margin-top:22px">
           <span class="pill" id="modeBadge" role="status" aria-live="polite"><span class="dot-pulse"></span><span id="modeText">LOADING MODELS</span></span>
@@ -498,8 +516,8 @@ details.faq p{padding:0 18px 16px;color:var(--muted);font-size:.93rem}
 <li data-for="github" data-ok="Published" class="done"><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div><b>GitHub repository</b><small>Published</small></div></li>
 <li data-for="report" data-ok="Included in site/docs" class="done"><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Project report (PDF)</b><small>Included in site/docs</small></div></li>
 <li data-for="slides" data-ok="Included in site/docs" class="done"><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Presentation (PPTX)</b><small>Included in site/docs</small></div></li>
-<li data-for="youtube" data-ok="Pending" class="pending"><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>YouTube video</b><small>Pending: link to be added</small></div></li>
-<li data-for="linkedin" data-ok="Pending" class="pending"><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>LinkedIn post</b><small>Pending: link to be added</small></div></li>
+<li data-for="youtube" data-ok="Published" class="done"><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div><b>YouTube video</b><small>Published</small></div></li>
+<li data-for="linkedin" data-ok="Published" class="done"><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div><b>LinkedIn post</b><small>Published</small></div></li>
     </ol>
   </div>
 
@@ -522,8 +540,8 @@ details.faq p{padding:0 18px 16px;color:var(--muted);font-size:.93rem}
 <article class="rc featured" data-kind="external" data-id="github" data-cat="required"><div class="rc-head"><span class="rc-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 8.2v7.6M18 10.2c0 4-6 3-12 6"/></svg></span><div class="rc-tt"><span class="tagc">REQUIRED</span><h3>GitHub Repository</h3></div><span class="status external">External link</span></div><p>Source code, training notebook, reports, trained models and this website.</p><div class="rc-meta"><span class="mchip">GitHub</span><span class="mchip">Source + models</span></div><div class="urlrow"><code class="url" title="https://github.com/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment" tabindex="0">https://github.com/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment</code><button class="icon-btn" type="button" data-copy="https://github.com/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment" aria-label="Copy link for GitHub Repository"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div><div class="rc-actions"><a class="btn btn-primary btn-sm open" href="https://github.com/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment" target="_blank" rel="noopener" aria-label="Open: GitHub Repository"><span class="olabel">Open</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></article>
 <article class="rc featured" data-kind="local" data-id="report" data-cat="required"><div class="rc-head"><span class="rc-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><div class="rc-tt"><span class="tagc">REQUIRED</span><h3>Project Report (PDF)</h3></div><span class="status ">Local file</span></div><p>Technical report: problem, data, preprocessing, architectures, training, results, error analysis and limitations.</p><div class="rc-meta"><span class="mchip">PDF</span><span class="mchip">16 pages</span><span class="mchip" data-size hidden></span></div><div class="urlrow"><code class="url" title="docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf" tabindex="0">docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf</code><button class="icon-btn" type="button" data-copy="docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf" aria-label="Copy link for Project Report (PDF)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div><div class="rc-actions"><a class="btn btn-primary btn-sm open" href="docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf" target="_blank" rel="noopener" aria-label="Open: Project Report (PDF)"><span class="olabel">Open</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a><button class="btn btn-sm" type="button" data-preview="docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf" data-title="Project report">Preview</button></div></article>
 <article class="rc featured" data-kind="local" data-id="slides" data-cat="required"><div class="rc-head"><span class="rc-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18M5 4v10h14V4M12 14v5M8 20l4-1 4 1"/></svg></span><div class="rc-tt"><span class="tagc">REQUIRED</span><h3>Presentation Slides (PPTX)</h3></div><span class="status ">Local file</span></div><p>Slide deck with speaker notes covering the problem, method, results and conclusions.</p><div class="rc-meta"><span class="mchip">PPTX</span><span class="mchip">16 slides</span><span class="mchip">Speaker notes</span><span class="mchip" data-size hidden></span></div><div class="urlrow"><code class="url" title="docs/Asad_Ali_Sajjad_RNN_Sentiment_Presentation.pptx" tabindex="0">docs/Asad_Ali_Sajjad_RNN_Sentiment_Presentation.pptx</code><button class="icon-btn" type="button" data-copy="docs/Asad_Ali_Sajjad_RNN_Sentiment_Presentation.pptx" aria-label="Copy link for Presentation Slides (PPTX)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div><div class="rc-actions"><a class="btn btn-primary btn-sm open" href="docs/Asad_Ali_Sajjad_RNN_Sentiment_Presentation.pptx" target="_blank" rel="noopener" download aria-label="Download: Presentation Slides (PPTX)"><span class="olabel">Download</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></article>
-<article class="rc featured is-placeholder" data-kind="placeholder" data-id="youtube" data-cat="required"><div class="rc-head"><span class="rc-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><div class="rc-tt"><span class="tagc">REQUIRED</span><h3>YouTube Presentation Video</h3></div><span class="status placeholder">Placeholder</span></div><p>Recorded walkthrough of the slides and the live demo. Link to be added once published.</p><div class="rc-meta"><span class="mchip">Video</span><span class="mchip" data-pending>Pending</span></div><div class="urlrow"><code class="url" title="#" tabindex="0">#  (placeholder: add the URL when published)</code><button class="icon-btn" type="button" data-copy="#" aria-label="Copy link for YouTube Presentation Video" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div><div class="rc-actions"><a class="btn btn-primary btn-sm open is-disabled" href="#" target="_blank" rel="noopener" data-placeholder="YouTube Presentation Video" aria-disabled="true" aria-label="Link pending: YouTube Presentation Video"><span class="olabel">Link pending</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></article>
-<article class="rc featured is-placeholder" data-kind="placeholder" data-id="linkedin" data-cat="required"><div class="rc-head"><span class="rc-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 014 0v4M12 10v7"/></svg></span><div class="rc-tt"><span class="tagc">REQUIRED</span><h3>LinkedIn Project Post</h3></div><span class="status placeholder">Placeholder</span></div><p>Public post announcing the project with the repository and demo links. Link to be added once published.</p><div class="rc-meta"><span class="mchip">Post</span><span class="mchip" data-pending>Pending</span></div><div class="urlrow"><code class="url" title="#" tabindex="0">#  (placeholder: add the URL when published)</code><button class="icon-btn" type="button" data-copy="#" aria-label="Copy link for LinkedIn Project Post" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div><div class="rc-actions"><a class="btn btn-primary btn-sm open is-disabled" href="#" target="_blank" rel="noopener" data-placeholder="LinkedIn Project Post" aria-disabled="true" aria-label="Link pending: LinkedIn Project Post"><span class="olabel">Link pending</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></article>
+<article class="rc featured" data-kind="external" data-id="youtube" data-cat="required"><div class="rc-head"><span class="rc-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><div class="rc-tt"><span class="tagc">REQUIRED</span><h3>YouTube Presentation Video</h3></div><span class="status external">External link</span></div><p>Recorded walkthrough of the slides and the live demo.</p><div class="rc-meta"><span class="mchip">Video</span><span class="mchip" data-pending>Published</span></div><div class="urlrow"><code class="url" title="https://www.youtube.com/watch?v=FQGxPb0Tmx4&amp;list=PLxCzCOWd7aiHQ9Qyo70JCTkTxczPnVC6s&amp;index=25" tabindex="0">https://www.youtube.com/watch?v=FQGxPb0Tmx4&amp;list=PLxCzCOWd7aiHQ9Qyo70JCTkTxczPnVC6s&amp;index=25</code><button class="icon-btn" type="button" data-copy="https://www.youtube.com/watch?v=FQGxPb0Tmx4&amp;list=PLxCzCOWd7aiHQ9Qyo70JCTkTxczPnVC6s&amp;index=25" aria-label="Copy link for YouTube Presentation Video"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div><div class="rc-actions"><a class="btn btn-primary btn-sm open" href="https://www.youtube.com/watch?v=FQGxPb0Tmx4&amp;list=PLxCzCOWd7aiHQ9Qyo70JCTkTxczPnVC6s&amp;index=25" target="_blank" rel="noopener" aria-label="Open: YouTube Presentation Video"><span class="olabel">Open</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></article>
+<article class="rc featured" data-kind="external" data-id="linkedin" data-cat="required"><div class="rc-head"><span class="rc-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 014 0v4M12 10v7"/></svg></span><div class="rc-tt"><span class="tagc">REQUIRED</span><h3>LinkedIn Project Post</h3></div><span class="status external">External link</span></div><p>Public post announcing the project with the repository and demo links.</p><div class="rc-meta"><span class="mchip">Post</span><span class="mchip" data-pending>Published</span></div><div class="urlrow"><code class="url" title="https://lnkd.in/p/d-tQ2X9Z" tabindex="0">https://lnkd.in/p/d-tQ2X9Z</code><button class="icon-btn" type="button" data-copy="https://lnkd.in/p/d-tQ2X9Z" aria-label="Copy link for LinkedIn Project Post"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div><div class="rc-actions"><a class="btn btn-primary btn-sm open" href="https://lnkd.in/p/d-tQ2X9Z" target="_blank" rel="noopener" aria-label="Open: LinkedIn Project Post"><span class="olabel">Open</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></article>
   </div></div>
 
   <div class="rgroup"><h3 class="group-h">Project resources</h3><p class="group-s">Dataset, notebook, documents and embeddings.</p>
@@ -709,8 +727,8 @@ details.faq p{padding:0 18px 16px;color:var(--muted);font-size:.93rem}
         <p class="fdesc">SimpleRNN, LSTM and BiLSTM compared for 3-class airline tweet sentiment, with a zero-backend browser studio.</p>
         <span class="disc">Educational project. Not for production moderation decisions.</span></div>
       <div><div class="fh">Navigate</div><ul class="flist"><li><a href="#studio">Live demo</a></li><li><a href="#resources">All project links</a></li><li><a href="#results">Results</a></li><li><a href="#architecture">Method</a></li><li><a href="#faq">FAQ</a></li></ul></div>
-      <div><div class="fh">Project</div><ul class="flist"><li><a href="https://github.com/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment" target="_blank" rel="noopener">GitHub repository</a></li><li><a href="docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf" target="_blank" rel="noopener">Project report (PDF)</a></li><li><a href="docs/Asad_Ali_Sajjad_RNN_Sentiment_Presentation.pptx" target="_blank" rel="noopener" download>Presentation (PPTX)</a></li><li><a href="https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment" target="_blank" rel="noopener">Dataset (Kaggle)</a></li></ul></div>
-      <div><div class="fh">Connect</div><ul class="flist"><li><a href="https://github.com/asad-ali-sajjad" target="_blank" rel="noopener">GitHub profile</a></li><li><a href="#" data-placeholder="LinkedIn post" data-footer-link="linkedin">LinkedIn post (placeholder)</a></li><li><a href="#" data-placeholder="YouTube walkthrough" data-footer-link="youtube">YouTube walkthrough (placeholder)</a></li></ul></div>
+      <div><div class="fh">Project</div><ul class="flist"><li><a href="https://github.com/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment" target="_blank" rel="noopener" data-link="github">GitHub repository</a></li><li><a href="docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf" target="_blank" rel="noopener" data-link="report">Project report (PDF)</a></li><li><a href="docs/Asad_Ali_Sajjad_RNN_Sentiment_Presentation.pptx" target="_blank" rel="noopener" download data-link="slides">Presentation (PPTX)</a></li><li><a href="https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment" target="_blank" rel="noopener" data-link="dataset">Dataset (Kaggle)</a></li></ul></div>
+      <div><div class="fh">Connect</div><ul class="flist"><li><a href="https://github.com/asad-ali-sajjad" target="_blank" rel="noopener" data-link="githubProfile">GitHub profile</a></li><li><a href="https://lnkd.in/p/d-tQ2X9Z" target="_blank" rel="noopener" data-link="linkedin" data-footer-link="linkedin">LinkedIn post</a></li><li><a href="https://www.youtube.com/watch?v=FQGxPb0Tmx4&amp;list=PLxCzCOWd7aiHQ9Qyo70JCTkTxczPnVC6s&amp;index=25" target="_blank" rel="noopener" data-link="youtube" data-footer-link="youtube">YouTube walkthrough</a></li></ul></div>
     </div>
     <div class="ident">
       <div class="id-cell"><small>Author / Student</small><b>Asad Ali Sajjad</b></div>
@@ -837,34 +855,155 @@ qsa("[data-zoom]").forEach(b => b.addEventListener("click", () => openModal("img
 qsa("[data-preview]").forEach(b => b.addEventListener("click", () => openModal("pdf", b.dataset.preview, b.dataset.title || "Document")));
 qsa("img[data-fallback]").forEach(im => im.addEventListener("error", () => { im.closest("button").style.display = "none"; }));
 
-/* ---------- links: published config, copy, filters, checklist, tester ---------- */
-/* PASTE YOUR LINKS HERE when they exist (keep "" while pending).
-   The cards, checklist and footer upgrade automatically. */
-const PUBLISHED_LINKS = { youtube: "", linkedin: "" };
+/* ---------- centralized links config, copy, filters, checklist, tester ---------- */
+/* EDIT ANY LINK IN THIS SINGLE OBJECT: navbar, hero, cards, checklist, copy buttons & footer all sync automatically.
+   Set a link to "" (empty string) to mark it as a pending placeholder. */
+const REPO_URL = "https://github.com/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment";
+const PROJECT_LINKS = {
+  // Core deliverables
+  app:           "#studio",
+  github:        REPO_URL,
+  report:        "docs/Asad_Ali_Sajjad_RNN_Sentiment_Report.pdf",
+  slides:        "docs/Asad_Ali_Sajjad_RNN_Sentiment_Presentation.pptx",
+  youtube:       "https://www.youtube.com/watch?v=FQGxPb0Tmx4&list=PLxCzCOWd7aiHQ9Qyo70JCTkTxczPnVC6s&index=25",
+  linkedin:      "https://lnkd.in/p/dJtaKTSQ",
+
+  // Profile & external resources
+  githubProfile: "https://github.com/asad-ali-sajjad",
+  dataset:       "https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment",
+  notebook:      REPO_URL + "/blob/main/notebooks/rnn-vs-bilstm-tweet-sentiment.ipynb",
+  colab:         "https://colab.research.google.com/github/asad-ali-sajjad/rnn-vs-bilstm-tweet-sentiment/blob/main/notebooks/rnn-vs-bilstm-tweet-sentiment.ipynb",
+  reports:       REPO_URL + "/tree/main/reports",
+  readme:        REPO_URL + "/blob/main/README.md",
+  config:        REPO_URL + "/tree/main/training_artifacts",
+  glove:         "https://nlp.stanford.edu/projects/glove/",
+
+  // Local documents
+  slidespdf:     "docs/Asad_Ali_Sajjad_RNN_Sentiment_Presentation.pdf",
+  guide:         "docs/rnn-bilstm-project-architecture-guide.html",
+
+  // Trained models & browser engine data
+  bilstm:        "downloads/bilstm.keras",
+  lstm:          "downloads/lstm.keras",
+  rnn:           "downloads/rnn.keras",
+  modeljson:     "model.json",
+  resultsjson:   "results.json",
+  parityjson:    "parity.json"
+};
+
 const ICON_CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const ICON_CLOCK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const absUrl = h => new URL(h, location.href).href;
 const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const rcards = qsa(".rc"), rgroups = qsa(".rgroup");
 
-function applyPublished() {
-  Object.entries(PUBLISHED_LINKS).forEach(([id, url]) => {
-    if (!url || url === "#") return;
+function classifyUrl(url) {
+  if (!url || url === "#") return "placeholder";
+  if (url.startsWith("#")) return "anchor";
+  if (/^https?:\/\//i.test(url)) return "external";
+  return "local";
+}
+
+function syncProjectLinks() {
+  Object.entries(PROJECT_LINKS).forEach(([id, url]) => {
+    const kind = classifyUrl(url);
+    const isPlaceholder = kind === "placeholder";
     const c = document.querySelector('.rc[data-id="' + id + '"]');
     if (c) {
-      c.dataset.kind = "external"; c.classList.remove("is-placeholder");
-      const a = c.querySelector("a.open"); a.href = url; a.target = "_blank"; a.rel = "noopener";
-      a.classList.remove("is-disabled"); a.removeAttribute("aria-disabled"); a.removeAttribute("data-placeholder");
-      const ol = a.querySelector(".olabel"); if (ol) ol.textContent = "Open";
-      const u = c.querySelector(".url"); u.textContent = url; u.title = url;
-      const cp = c.querySelector("[data-copy]"); cp.dataset.copy = url; cp.hidden = false;
-      const st = c.querySelector(".status"); st.className = "status external"; st.textContent = "External link";
-      const pm = c.querySelector("[data-pending]"); if (pm) pm.textContent = "Published";
+      c.dataset.kind = kind;
+      c.classList.toggle("is-placeholder", isPlaceholder);
+      const a = c.querySelector("a.open");
+      const ol = a.querySelector(".olabel");
+      const u = c.querySelector(".url");
+      const cp = c.querySelector("[data-copy]");
+      const st = c.querySelector(".status");
+      const pm = c.querySelector("[data-pending]");
+      const prev = c.querySelector("[data-preview]");
+
+      if (isPlaceholder) {
+        a.href = "#";
+        a.removeAttribute("target");
+        a.removeAttribute("rel");
+        a.classList.add("is-disabled");
+        a.setAttribute("aria-disabled", "true");
+        a.dataset.placeholder = c.querySelector("h3").textContent;
+        if (ol) ol.textContent = "Link pending";
+        u.textContent = "#  (placeholder: add the URL when published)";
+        u.title = "#";
+        cp.dataset.copy = "#";
+        cp.hidden = true;
+        st.className = "status placeholder";
+        st.textContent = "Placeholder";
+        if (pm) pm.textContent = "Pending";
+      } else {
+        a.href = url;
+        if (kind === "anchor") {
+          a.removeAttribute("target");
+          a.removeAttribute("rel");
+          if (ol) ol.textContent = "Open demo";
+          st.className = "status ready";
+          st.textContent = "On this page";
+        } else if (kind === "external") {
+          a.target = "_blank";
+          a.rel = "noopener";
+          if (ol) ol.textContent = "Open";
+          st.className = "status external";
+          st.textContent = "External link";
+        } else {
+          a.target = "_blank";
+          a.rel = "noopener";
+          if (ol) ol.textContent = a.hasAttribute("download") ? "Download" : "Open";
+          st.className = "status";
+          st.textContent = "Local file";
+        }
+        a.classList.remove("is-disabled");
+        a.removeAttribute("aria-disabled");
+        a.removeAttribute("data-placeholder");
+        u.textContent = url;
+        u.title = url;
+        cp.dataset.copy = url;
+        cp.hidden = false;
+        if (prev) prev.dataset.preview = url;
+        if (pm) pm.textContent = "Published";
+      }
     }
-    qsa('[data-footer-link="' + id + '"]').forEach(f => { f.href = url; f.target = "_blank"; f.rel = "noopener"; f.removeAttribute("data-placeholder"); f.textContent = f.textContent.replace(" (placeholder)", ""); });
+
+    const targets = new Set([...qsa('[data-link="' + id + '"]'), ...qsa('[data-footer-link="' + id + '"]')]);
+    targets.forEach(el => {
+      const cleanLabel = el.textContent.replace(" (placeholder)", "");
+      if (isPlaceholder) {
+        el.href = "#";
+        el.removeAttribute("target");
+        el.removeAttribute("rel");
+        el.dataset.placeholder = cleanLabel;
+        el.textContent = el.hasAttribute("data-footer-link") ? cleanLabel + " (placeholder)" : cleanLabel;
+      } else {
+        el.href = url;
+        if (kind === "anchor") {
+          el.removeAttribute("target");
+          el.removeAttribute("rel");
+        } else {
+          el.target = "_blank";
+          el.rel = "noopener";
+        }
+        el.removeAttribute("data-placeholder");
+        el.textContent = cleanLabel;
+      }
+    });
   });
+
+  const ld = document.querySelector('script[type="application/ld+json"]');
+  if (ld && PROJECT_LINKS.github) {
+    try {
+      const data = JSON.parse(ld.textContent);
+      if (Array.isArray(data["@graph"])) {
+        data["@graph"].forEach(node => { if (node.codeRepository) node.codeRepository = PROJECT_LINKS.github; });
+        ld.textContent = JSON.stringify(data);
+      }
+    } catch (e) {}
+  }
 }
-applyPublished();
+syncProjectLinks();
 
 document.addEventListener("click", e => { const a = e.target.closest("a[data-placeholder]"); if (a) { e.preventDefault(); toast((a.dataset.placeholder || "This link") + " has not been added yet"); } });
 qsa("[data-copy]").forEach(b => b.addEventListener("click", async () => {
