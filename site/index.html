@@ -1194,5 +1194,131 @@ async function loadJSON(url) { const r = await fetch(url); if (!r.ok) throw new 
   }
 })();
 </script>
+<script>
+(function () {
+  "use strict";
+
+  const ENDPOINT = "https://sentiment-telemetry.asad-ali-sajjad.workers.dev";
+  if (location.hostname === "localhost" || location.hostname === "127.0.0.1") return;
+
+  const makeStore = (area) => ({
+    get(k) { try { return window[area].getItem(k); } catch { return null; } },
+    set(k, v) { try { window[area].setItem(k, v); } catch {} },
+    del(k) { try { window[area].removeItem(k); } catch {} },
+  });
+
+  const local = makeStore("localStorage");
+  const session = makeStore("sessionStorage");
+
+  const params = new URLSearchParams(location.search);
+  if (params.get("me") === "1") local.set("ss_owner", "1");
+  if (params.get("me") === "0") local.del("ss_owner");
+  const owner = local.get("ss_owner") === "1";
+
+  const sid = session.get("ss_sid") || Math.random().toString(36).slice(2, 10);
+  session.set("ss_sid", sid);
+
+  const startedAt = Date.now();
+  let activeMs = 0;
+  let visibleSince = document.visibilityState === "visible" ? Date.now() : null;
+  let maxScroll = 0;
+  let clicksCount = 0;
+  let sentSummary = false;
+
+  const activeNow = () => activeMs + (visibleSince ? Date.now() - visibleSince : 0);
+  const stopClock = () => {
+    if (visibleSince) {
+      activeMs += Date.now() - visibleSince;
+      visibleSince = null;
+    }
+  };
+
+  const updateScroll = () => {
+    const el = document.documentElement;
+    const max = el.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? Math.round((window.scrollY / max) * 100) : 100;
+    maxScroll = Math.max(maxScroll, Math.min(100, pct));
+  };
+
+  window.addEventListener("scroll", updateScroll, { passive: true });
+  updateScroll();
+
+  const send = (type, extra = {}) => {
+    const payload = JSON.stringify({
+      sid,
+      type,
+      owner,
+      page: location.pathname + location.search + location.hash,
+      referrer: document.referrer || "Direct Visit",
+      webdriver: navigator.webdriver === true,
+      viewport: `${window.innerWidth}x${window.innerHeight}`,
+      platform: navigator.platform || "Unknown",
+      cores: navigator.hardwareConcurrency || null,
+      lang: navigator.language || "en",
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown",
+      ...extra,
+    });
+
+    if (navigator.sendBeacon) {
+      const ok = navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+      if (ok) return;
+    }
+
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  };
+
+  if (!session.get("ss_started")) {
+    session.set("ss_started", "1");
+    send("session_start");
+  }
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target && e.target.closest ? e.target.closest("a, button") : null;
+      if (!target) return;
+      const card = target.closest("[data-id]");
+      const label = (card?.dataset.id || target.dataset.model || target.textContent || "")
+        .trim()
+        .slice(0, 60);
+      if (!label) return;
+      clicksCount++;
+      if (clicksCount <= 15) {
+        send("click", { label, href: target.getAttribute("href") || "" });
+      }
+    },
+    { capture: true }
+  );
+
+  const flushSummary = () => {
+    if (sentSummary) return;
+    sentSummary = true;
+    stopClock();
+    updateScroll();
+    send("session_end", {
+      activeMs: activeNow(),
+      elapsedMs: Date.now() - startedAt,
+      maxScroll,
+      clicksCount,
+    });
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      flushSummary();
+    } else {
+      visibleSince = Date.now();
+      sentSummary = false;
+    }
+  });
+
+  window.addEventListener("pagehide", flushSummary);
+})();
+</script>
 </body>
 </html>
